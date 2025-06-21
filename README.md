@@ -1,0 +1,59 @@
+# Proyek RAG Knowledge Management (Main Application)
+
+Repositori ini berisi aplikasi utama untuk proyek RAG Chatbot. Ini mencakup:
+- **Backend API**: Dibangun dengan Laravel, bertanggung jawab atas manajemen user, knowledge, autentikasi, dan sebagai penghubung ke layanan AI.
+- **Frontend SPA**: Dibangun dengan Vue.js, menyediakan antarmuka untuk admin panel dan chatbot.
+- **Orkestrasi Docker**: Menggunakan Docker Compose untuk menjalankan semua layanan yang dibutuhkan, termasuk layanan AI dari repositori lain.
+
+## Prasyarat
+Sebelum memulai, pastikan perangkat Anda sudah terinstal:
+1.  **Docker & Docker Compose**: Untuk menjalankan lingkungan pengembangan dalam kontainer.
+2.  **Git**: Untuk meng-clone repositori.
+
+## Struktur Proyek
+Repositori ini harus di-clone bersama dengan repositori layanan AI (`backend-chatbot`) dalam satu folder induk.
+
+
+## 🚀 Panduan Setup Pertama Kali
+
+Ikuti langkah-langkah ini dengan teliti untuk menjalankan proyek untuk pertama kalinya.
+
+### Langkah 1: Clone Semua Repositori
+Clone repositori ini dan repositori `backend-chatbot` ke dalam satu folder induk yang sama.
+
+```bash
+git clone [URL_REPO_MAIN_APP_INI] main-app-laravel
+git clone [URL_REPO_FASTAPI] backend-chatbot
+```
+
+### Langkah 2: Taruh .env
+- Taruh .env di Root Folder
+- Taruh .env di frontend-rag
+- Taruh .env di backend-rag
+- Taruh .env di backend-chatbot (FASTAPI PYTHON)
+
+### Langkah 3: Lakukan command di bawah ini
+```bash
+cd [ROOT_FOLDER]
+docker-compose up -d --build
+
+# Masuk ke docker laravel-app
+docker-compose exec laravel_app bash
+
+# Membuat application key baru
+php artisan key:generate
+
+# Menjalankan migrasi database
+php artisan migrate
+
+# Menjalankan seeder jika ada
+php artisan db:seed
+```
+
+### Langkah 4: Aplikasi dapat diakses pada
+```bash
+Aplikasi Frontend (Vue.js): http://localhost:5173
+Backend API (Laravel): http://localhost:8000
+Dokumentasi API FastAPI: http://localhost:8081/docs
+API ChromaDB: http://localhost:8005/api/v2/heartbeat
+```
