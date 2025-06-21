@@ -1,0 +1,143 @@
+version: '3.8'
+
+services:
+  # --- LAYANAN APLIKASI UTAMA (LARAVEL) ---
+
+  # 1. Nginx Webserver untuk Laravel
+  nginx_laravel:
+    image: nginx:alpine
+    container_name: laravel_nginx
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - ./backend-rag:/var/www/html:cached
+      - ./docker/nginx/conf.d:/etc/nginx/conf.d
+    depends_on:
+      - laravel_app
+    networks:
+      - app-network
+
+  # 2. Backend Laravel (PHP-FPM)
+  laravel_app:
+    build:
+      context: ./backend-rag
+      dockerfile: Dockerfile
+    container_name: laravel_app
+    restart: unless-stopped
+    volumes:
+      - ./backend-rag:/var/www/html:cached
+      - /var/www/html/vendor
+    environment:
+      # --- Konfigurasi PostgreSQL ---
+      - DB_CONNECTION=pgsql
+      - DB_HOST=db_postgres
+      - DB_PORT=5432
+      - DB_DATABASE=${DB_DATABASE}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      # --- Konfigurasi lain ---
+      - REDIS_HOST=redis
+      - RAG_SERVICE_URL=http://fastapi_app:8080
+    depends_on:
+      - db_postgres
+      - redis
+    networks:
+      - app-network
+
+  # --- LAYANAN FRONTEND (VUE.JS) ---
+
+  # 3. Frontend Vue.js (Development Server)
+  vue_frontend:
+    build:
+      context: ./frontend-rag
+      dockerfile: Dockerfile
+    container_name: vue_frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend-rag:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_URL=http://localhost:8000/api
+    networks:
+      - app-network
+
+  # --- LAYANAN PEMROSESAN (FASTAPI & CHROMA) ---
+
+  # 4. Layanan RAG FastAPI
+  fastapi_app:
+    build:
+      context: ../backend-chatbot
+      dockerfile: Dockerfile
+    container_name: fastapi_app
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    volumes:
+      - ../backend-chatbot:/usr/src/app
+    environment:
+      # --- Konfigurasi ChromaDB ---
+      - CHROMA_HOST=${CHROMA_HOST}
+      - CHROMA_PORT=${CHROMA_PORT}
+      # --- Konfigurasi PostgresDB ---
+      - POSTGRES_HOST=db_postgres 
+      - POSTGRES_USER=${DB_USERNAME}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=${DB_DATABASE}
+      - POSTGRES_PORT=${DB_PORT}
+    depends_on:
+      - chromadb
+    networks:
+      - app-network
+
+  # 5. Layanan ChromaDB (Vector Store)
+  chromadb:
+    image: chromadb/chroma:latest # Image resmi ChromaDB
+    container_name: chromadb
+    restart: unless-stopped
+    ports:
+      - "8005:8000"
+    volumes:
+      - chroma_data:/chroma/.chroma/
+    networks:
+      - app-network
+
+  # --- LAYANAN PENDUKUNG ---
+
+  # 6. Database PostgreSQL (Pengganti MySQL)
+  db_postgres:
+    image: postgres:15-alpine
+    container_name: postgres_db
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=${DB_DATABASE}
+      - POSTGRES_USER=${DB_USERNAME}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+  # 7. Redis
+  redis:
+    image: redis:latest
+    container_name: redis_cache
+    restart: unless-stopped
+    networks:
+      - app-network
+
+# Network agar semua container bisa berkomunikasi
+networks:
+  app-network:
+    driver: bridge
+
+# Volumes untuk persistensi data
+volumes:
+  pg_data:
+    driver: local
+  chroma_data:
+    driver: local

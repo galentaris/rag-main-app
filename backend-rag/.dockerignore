@@ -1,0 +1,30 @@
+# .dockerignore untuk Backend Laravel
+
+# Abaikan file environment lokal. Konfigurasi akan di-provide oleh Docker.
+.env
+
+# Abaikan direktori dan file Git
+.git
+.gitignore
+
+# Abaikan dependensi PHP. Ini akan diinstal oleh Composer di dalam Dockerfile.
+# Ini sangat PENTING untuk kecepatan build.
+/vendor
+
+# Abaikan folder dependensi Node.js jika ada sisa.
+/node_modules
+
+# Abaikan file dan folder storage yang dibuat oleh Laravel saat runtime.
+/storage/*.key
+/storage/framework/cache/
+/storage/framework/sessions/
+/storage/framework/testing/
+/storage/framework/views/
+/storage/logs/*.log
+/public/storage
+
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+
+# Abaikan file log
+*.log
