@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Services\UserService;
 use App\DTO\User\UpdateUserDTO;
+use App\DTO\User\ChangePasswordDTO;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class UserController extends Controller
@@ -18,7 +19,7 @@ class UserController extends Controller
 
         return response()->json([
             'message' => 'User All Read successfully',
-            $users
+            'user' => $users
         ], 200);
     }
 
@@ -29,7 +30,7 @@ class UserController extends Controller
 
             return response()->json([
                 'message' => 'User Read successfully',
-                $user
+                'user' => $user
             ], 200);
         } catch (ModelNotFoundException $e) {
             return response()->json(['message' => 'User not found'], 404);
@@ -41,14 +42,12 @@ class UserController extends Controller
         $data = $request->validate([
             'name'     => 'sometimes|string',
             'email'    => "sometimes|string|email|unique:users,email,{$id}",
-            'password' => 'sometimes|string',
             'role_id'  => 'sometimes|integer|exists:roles,id',
         ]);
 
         $dto = new UpdateUserDTO(
             $data['name'] ?? null,
             $data['email'] ?? null,
-            $data['password'] ?? null,
             $data['role_id'] ?? null,
         );
 
@@ -57,12 +56,39 @@ class UserController extends Controller
 
             return response()->json([
                 'message' => 'User Updated successfully',
-                $user
+                'user' => $user
             ], 200);
         } catch (ModelNotFoundException $e) {
             return response()->json(['message' => 'User not found'], 404);
         }
     }
+
+    public function changePassword(Request $request, int $id): Response
+    {
+        $data = $request->validate([
+            'new_password' => 'required|string',
+            'confirm_password' => 'required|string|same:new_password',
+        ]);
+
+        // Gunakan DTO baru
+        $dto = new ChangePasswordDTO(
+            $data['new_password'],
+            $data['confirm_password']
+        );
+
+        try {
+            $result = $this->userService->changePassword($id, $dto);
+            
+            return response()->json([
+                'message' => 'Password changed successfully'
+            ], 200);
+        } catch (ModelNotFoundException $e) {
+            return response()->json(['message' => 'User not found'], 404);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
 
     public function destroy(int $id): Response
     {

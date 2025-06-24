@@ -115,6 +115,7 @@
 
 <script>
 import authService from '../../services/authService'
+import profileService from '../../services/profileService'
 
 export default {
   name: 'Sidebar',
@@ -122,8 +123,18 @@ export default {
     return {
       isCollapsed: false,
       isLoggingOut: false,
-      userRole: authService.getUserRole() || 'User',
-      userName: 'User Name',
+      userRole: authService.getUserRole() || 'Unknown',
+      userName: 'Loading...'
+    }
+  },
+  async created() {
+    try {
+      const profileApi = await profileService.getProfile()
+      const name = profileApi.user.name || 'Unknown User'
+      this.userName = name
+    } catch (error) {
+      console.error('Failed to load user name:', error)
+      this.userName = 'Unknown User'
     }
   },
   computed: {

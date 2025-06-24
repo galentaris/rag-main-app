@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import LoginPage from '../pages/auth/LoginPage.vue'
 import HomePage from '../pages/common/HomePage.vue'
+import ListUserPage from '../pages/user/ListUserPage.vue'
 import authService from '../services/authService'
 
 const routes = [
@@ -16,15 +17,15 @@ const routes = [
     component: HomePage,
     meta: { requiresAuth: true }
   }, 
-//   {
-//     path: '/admin/users',
-//     name: 'AdminUsers',
-//     component: AdminUserManagement,
-//     meta: { 
-//       requiresAuth: true,
-//       role: 'Admin' 
-//     }
-//   },
+  {
+    path: '/admin/users',
+    name: 'AdminUsers',
+    component: ListUserPage,
+    meta: { 
+      requiresAuth: true,
+      role: 'Admin' 
+    }
+  },
 //   {
 //     path: '/pic/knowledge',
 //     name: 'PICKnowledge',
