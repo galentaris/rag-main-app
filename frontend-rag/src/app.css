@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tambahkan gaya dasar kustom Anda di sini menggunakan @layer */
+@layer base {
+  html, body, #app {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    /* Set font default dan warna latar belakang untuk seluruh aplikasi */
+    font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #F8FAFC; /* Light gray background */
+    color: #213547; /* Dark text for readability */
+  }
+}

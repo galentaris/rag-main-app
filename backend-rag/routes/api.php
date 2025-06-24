@@ -13,11 +13,17 @@ Route::get('/', function () {
     return "API";
 });
 
+// Public Routes
 Route::post('/login', [AuthController::class, 'login']);
 
+// Authenticated Routes
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/auth/status', function () {
+        return response()->json(['status' => 'authenticated']);
+    });
 
+    // Protected Routes for Admin
     Route::middleware('role:Admin')->group(function() {
         Route::post('/register', [AuthController::class, 'register']);
 
@@ -32,6 +38,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     });
 
+    // Protected Routes for PIC Project
     Route::middleware('role:PIC Project')->group(function() {
         
     });
