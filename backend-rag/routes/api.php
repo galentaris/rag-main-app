@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -18,10 +19,12 @@ Route::post('/login', [AuthController::class, 'login']);
 
 // Authenticated Routes
 Route::middleware('auth:sanctum')->group(function () {
+    
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/auth/status', function () {
         return response()->json(['status' => 'authenticated']);
     });
+    Route::get('/profile', [ProfileController::class, 'show']);
 
     // Protected Routes for Admin
     Route::middleware('role:Admin')->group(function() {
