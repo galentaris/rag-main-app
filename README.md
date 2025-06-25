@@ -11,7 +11,7 @@ Sebelum memulai, pastikan perangkat Anda sudah terinstal:
 2.  **Git**: Untuk meng-clone repositori.
 
 ## Struktur Proyek
-Repositori ini harus di-clone bersama dengan repositori layanan AI (`backend-chatbot`) dalam satu folder induk.
+Repositori ini harus di-clone bersama dengan repositori layanan AI (`RAG_Helpdesk_Backend`) dalam satu folder induk.
 
 
 ## 🚀 Panduan Setup Pertama Kali
@@ -19,22 +19,22 @@ Repositori ini harus di-clone bersama dengan repositori layanan AI (`backend-cha
 Ikuti langkah-langkah ini dengan teliti untuk menjalankan proyek untuk pertama kalinya.
 
 ### Langkah 1: Clone Semua Repositori
-Clone repositori ini dan repositori `backend-chatbot` ke dalam satu folder induk yang sama.
+Clone repositori ini dan repositori `RAG_Helpdesk_Backend` ke dalam satu folder induk yang sama.
 
 ```bash
-git clone [URL_REPO_MAIN_APP_INI] main-app-laravel
-git clone [URL_REPO_FASTAPI] backend-chatbot
+git clone [URL_REPO_MAIN_APP_INI]
+git clone [URL_REPO_FASTAPI]
 ```
 
 ### Langkah 2: Taruh .env
 - Taruh .env di Root Folder
 - Taruh .env di frontend-rag
 - Taruh .env di backend-rag
-- Taruh .env di backend-chatbot (FASTAPI PYTHON)
+- Taruh .env di RAG_Helpdesk_Backend (FASTAPI PYTHON)
 
 ### Langkah 3: Lakukan command di bawah ini
 ```bash
-cd [ROOT_FOLDER]
+cd RAG_Helpdesk_Frontend
 docker-compose up -d --build
 
 # Masuk ke docker laravel-app
@@ -57,3 +57,4 @@ Backend API (Laravel): http://localhost:8000
 Dokumentasi API FastAPI: http://localhost:8081/docs
 API ChromaDB: http://localhost:8005/api/v2/heartbeat
 ```
+*Akses Aplikasi melalui Aplikasi Frontend*

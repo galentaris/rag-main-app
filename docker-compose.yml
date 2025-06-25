@@ -69,14 +69,14 @@ services:
   # 4. Layanan RAG FastAPI
   fastapi_app:
     build:
-      context: ../backend-chatbot
+      context: ../RAG_Helpdesk_Backend
       dockerfile: Dockerfile
     container_name: fastapi_app
     restart: unless-stopped
     ports:
       - "8081:8080"
     volumes:
-      - ../backend-chatbot:/usr/src/app
+      - ../RAG_Helpdesk_Backend:/usr/src/app
     environment:
       # --- Konfigurasi ChromaDB ---
       - CHROMA_HOST=${CHROMA_HOST}
