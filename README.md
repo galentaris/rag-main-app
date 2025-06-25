@@ -37,17 +37,14 @@ git clone [URL_REPO_FASTAPI]
 cd RAG_Helpdesk_Frontend
 docker-compose up -d --build
 
-# Masuk ke docker laravel-app
-docker-compose exec laravel_app bash
-
 # Membuat application key baru
-php artisan key:generate
+docker-compose exec laravel_app php artisan key:generate
 
 # Menjalankan migrasi database
-php artisan migrate
+docker-compose exec laravel_app php artisan migrate
 
 # Menjalankan seeder jika ada
-php artisan db:seed
+docker-compose exec laravel_app php artisan db:seed
 ```
 
 ### Langkah 4: Aplikasi dapat diakses pada
