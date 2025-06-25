@@ -80,7 +80,7 @@
           </li>
         </ul>
       </nav>      <!-- User Profile & Logout Section -->
-      <div class="absolute bottom-0 left-0 right-0 p-4">
+      <div class="absolute bottom-0 left-0 right-0 py-4">
         <div v-if="!isCollapsed || isMobileView" class="mb-4 px-3 flex items-center">
           <div class="flex-shrink-0">
             <div class="h-8 w-8 rounded-full bg-blue-600 flex items-center justify-center">
@@ -93,7 +93,7 @@
           </div>
         </div><button 
           @click="handleLogout"
-          class="flex items-center p-3 rounded-lg hover:bg-red-700 transition-colors"
+          class="flex items-center p-4 rounded-lg hover:bg-red-700 transition-colors"
           :class="[
             isCollapsed && !isMobileView ? 'w-16 justify-center mx-auto' : 'w-full',
           ]"
@@ -116,7 +116,7 @@ import authService from '../../services/authService'
 import profileService from '../../services/profileService'
 
 export default {
-  name: 'Sidebar',
+  name: 'AppSidebar',
   data() {
     return {
       isCollapsed: false,

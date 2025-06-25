@@ -65,6 +65,7 @@ router.beforeEach(async (to, from, next) => {
 
                 next();
             } catch (error) {
+                console.error('Authentication check failed:', error);
                 localStorage.removeItem('auth_token');
                 localStorage.removeItem('user_role');
                 next('/login');
@@ -79,6 +80,7 @@ router.beforeEach(async (to, from, next) => {
             await authService.checkAuthStatus();
             next('/');
         } catch (error) {
+            console.error('Authentication check failed:', error);
             localStorage.removeItem('auth_token');
             localStorage.removeItem('user_role');
             next();

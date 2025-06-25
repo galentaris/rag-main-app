@@ -1,7 +1,7 @@
 <template>
   <div class="flex min-h-screen bg-gray-50">
     <!-- Sidebar -->
-    <Sidebar ref="sidebar" @toggle-sidebar="handleToggleSidebar" />
+    <AppSidebar ref="sidebar" @toggle-sidebar="handleToggleSidebar" />
 
     <!-- Mobile Toggle Button (Fixed position) -->
     <button 
@@ -32,12 +32,12 @@
 </template>
 
 <script>
-import Sidebar from '../components/common/Sidebar.vue'
+import AppSidebar from '../components/common/AppSidebar.vue'
 
 export default {
   name: 'MainLayout',
   components: {
-    Sidebar
+    AppSidebar
   },
   data() {
     return {
