@@ -1,4 +1,5 @@
 import axios from 'axios';
+import router from '../router/index.js';
 
 const laravelApi = axios.create({
     baseURL: import.meta.env.VITE_API_BASE_URL,
@@ -8,6 +9,7 @@ const laravelApi = axios.create({
         'Content-Type': 'application/json',
     }
 });
+
 
 // --- Instance untuk API FastAPI ---
 const fastApi = axios.create({

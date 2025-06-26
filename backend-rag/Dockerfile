@@ -32,12 +32,20 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 COPY composer.json composer.lock ./
 
 # Install dependensi PHP dengan Composer
-RUN composer install --no-interaction --no-autoloader --no-scripts --no-dev
+# Mode untuk Production
+# RUN composer install --no-interaction --no-autoloader --no-scripts --no-dev
+
+# Mode untuk Development
+RUN composer install --no-interaction --no-autoloader --no-scripts
 
 # Copy semua file proyek
 COPY . .
 
-RUN composer dump-autoload --optimize --no-dev
+# Mode untuk Production
+# RUN composer dump-autoload --optimize --no-dev
+
+# Mode untuk Development
+RUN composer dump-autoload --optimize
 
 # Set permissions untuk folder storage dan bootstrap/cache
 RUN chown -R www-data:www-data storage bootstrap/cache
