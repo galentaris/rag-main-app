@@ -12,7 +12,13 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        Role::create(['name' => 'Admin', 'description' => 'Administrator with full access']);
-        Role::create(['name' => 'PIC Project', 'description' => 'Person in Charge for a specific project']);
+        Role::firstOrCreate(
+            ['name' => 'Admin'],
+            ['description' => 'Administrator with full access']
+        );
+        Role::firstOrCreate(
+            ['name' => 'PIC Project'],
+            ['description' => 'Person in Charge for a specific project']
+        );
     }
 }

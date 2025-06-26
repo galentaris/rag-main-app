@@ -17,18 +17,23 @@ class UserSeeder extends Seeder
         $adminRole = Role::where('name', 'Admin')->firstOrFail();
         $picRole   = Role::where('name', 'PIC Project')->firstOrFail();
 
-        User::create([
-            'name'     => 'Administrator',
-            'email'    => 'admin@example.com',
-            'password' => Hash::make('1'),
-            'role_id'  => $adminRole->id,
-        ]);
+        User::firstOrCreate(
+            ['email' => 'admin@example.com'], // Cari berdasarkan ini
+            [
+                'name'     => 'Administrator',
+                'password' => Hash::make('1'),
+                'role_id'  => $adminRole->id,
+            ]
+        );
 
-        User::create([
-            'name'     => 'PIC User',
-            'email'    => 'pic@example.com',
-            'password' => Hash::make('1'),
-            'role_id'  => $picRole->id,
-        ]);
+
+        User::firstOrCreate(
+            ['email' => 'pic@example.com'], // Cari berdasarkan ini
+            [
+                'name'     => 'PIC User',
+                'password' => Hash::make('1'),
+                'role_id'  => $picRole->id,
+            ]
+        );
     }
 }
