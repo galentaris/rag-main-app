@@ -64,6 +64,21 @@
             </router-link>
           </li>
 
+          <!-- Add Project Management Link for Admin -->
+          <li v-if="userRole === 'Admin'">
+            <router-link 
+              to="/admin/projects" 
+              class="flex items-center p-3 rounded-lg hover:bg-blue-700 transition-colors"
+              :class="{ 'justify-center': isCollapsed && !isMobileView }"
+              @click="isMobileView && (isCollapsed = true)"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a2 2 0 012-2h2a2 2 0 012 2v5m-4 0h4" />
+              </svg>
+              <span v-if="!isCollapsed || isMobileView" class="ml-3">Manage Projects</span>
+            </router-link>
+          </li>
+
           <!-- PIC Project Link -->
           <li v-if="userRole === 'PIC Project'">
             <router-link 
