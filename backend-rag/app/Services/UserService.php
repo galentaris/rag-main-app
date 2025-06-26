@@ -6,13 +6,12 @@ use App\Models\User;
 use App\DTO\Request\User\UpdateUserDTO;
 use App\DTO\Request\User\ChangePasswordDTO;
 use App\DTO\Request\User\AssignProjectDTO;
-use App\DTO\Response\User\UserResponseDTO;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Collection;
 
 class UserService
 {
-    public function update(int $id, array $validatedData): UserResponseDTO
+    public function update(int $id, array $validatedData): User
     {
         $dto = new UpdateUserDTO(
             $validatedData['name'] ?? null,
@@ -28,14 +27,12 @@ class UserService
         if ($dto->roleId !== null)    $payload['role_id']  = $dto->roleId;
 
         $user->update($payload);
+        $user->load('role');
 
-        return new UserResponseDTO(
-            message: 'User Updated successfully',
-            user: $user
-        );
+        return $user;
     }
 
-    public function changePassword(int $id, array $validatedData): UserResponseDTO
+    public function changePassword(int $id, array $validatedData): void
     {
         $dto = new ChangePasswordDTO(
             $validatedData['new_password'],
@@ -51,52 +48,32 @@ class UserService
         // Update password
         $user->password = Hash::make($dto->newPassword);
         $user->save();
-        
-        return new UserResponseDTO(
-            message: 'Password changed successfully'
-        );
     }
 
-    public function softDelete(int $id): UserResponseDTO
+    public function softDelete(int $id): void
     {
         $user = User::findOrFail($id);
         $user->delete();
-
-        return new UserResponseDTO(
-            message: 'User deleted successfully'
-        );
     }
 
-    public function getAll(): UserResponseDTO
+    public function getAll(): Collection
     {
-        $users = User::with('role')->get();
-        
-        return new UserResponseDTO(
-            message: 'User All Read successfully',
-            users: $users
-        );
+        return User::with(['role', 'projects'])->get();
     }
 
-    public function getById(int $id): UserResponseDTO
+    public function getById(int $id): User
     {
-        $user = User::with('role')->findOrFail($id);
-        
-        return new UserResponseDTO(
-            message: 'User Read successfully',
-            user: $user
-        );
+        return User::with(['role', 'projects'])->findOrFail($id);
     }
 
-    public function assignProjects(int $userId, array $validatedData): UserResponseDTO
+    public function assignProjects(int $userId, array $validatedData): User
     {
         $dto = new AssignProjectDTO($validatedData['project_ids']);
         
         $user = User::findOrFail($userId);
         $user->projects()->sync($dto->projectIds);
+        $user->load('projects');
 
-        return new UserResponseDTO(
-            message: 'Projects assigned successfully to user',
-            user: $user->load('projects')
-        );
+        return $user;
     }
 }

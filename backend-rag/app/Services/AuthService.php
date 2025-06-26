@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\DTO\Request\Auth\RegisterUserDTO;
 use App\DTO\Request\Auth\LoginUserDTO;
-use App\DTO\Response\Auth\AuthResponseDTO;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -12,9 +11,9 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 class AuthService
 {
     /**
-     * Menangani logika registrasi dan mengembalikan DTO respons.
+     * Menangani logika registrasi dan mengembalikan user dan token.
      */
-    public function register(array $validatedData): AuthResponseDTO
+    public function register(array $validatedData): array
     {
         $dto = new RegisterUserDTO(
             $validatedData['name'],
@@ -32,18 +31,16 @@ class AuthService
 
         $token = $user->createToken($dto->email)->plainTextToken;
 
-        return new AuthResponseDTO(
-            message: 'User registered successfully',
-            user: $user,
-            token: $token,
-            token_type: 'Bearer'
-        );
+        return [
+            'user' => $user,
+            'token' => $token,
+        ];
     }
 
     /**
-     * Menangani logika login dan mengembalikan DTO respons.
+     * Menangani logika login dan mengembalikan user dan token.
      */
-    public function login(array $validatedData): AuthResponseDTO
+    public function login(array $validatedData): array
     {
         $dto = new LoginUserDTO(
             $validatedData['email'],
@@ -58,24 +55,21 @@ class AuthService
 
         $user->tokens()->delete();
         $token = $user->createToken($dto->email)->plainTextToken;
+        
+        // Load role relationship
+        $user->load('role');
 
-        return new AuthResponseDTO(
-            message: 'User login successfully',
-            user: $user->load('role'),
-            token: $token,
-            token_type: 'Bearer'
-        );
+        return [
+            'user' => $user,
+            'token' => $token,
+        ];
     }
 
     /**
-     * Menangani logika logout dan mengembalikan DTO respons.
+     * Menangani logika logout.
      */
-    public function logout($currentToken): AuthResponseDTO
+    public function logout($currentToken): void
     {
         $currentToken->delete();
-        
-        return new AuthResponseDTO(
-            message: 'User logged out successfully'
-        );
     }
 }

@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Services\UserService;
-use App\DTO\Response\User\UserResponseDTO;
+use App\Http\Resources\UserResource;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class UserController extends Controller
@@ -14,20 +14,25 @@ class UserController extends Controller
 
     public function index(): Response
     {
-        $responseDTO = $this->userService->getAll();
-
-        return response()->json($responseDTO->toArray(), 200);
+        $users = $this->userService->getAll();
+        
+        return response()->json([
+            'message' => 'User All Read successfully',
+            'user' => UserResource::collection($users)
+        ], 200);
     }
 
     public function show(int $id): Response
     {
         try {
-            $responseDTO = $this->userService->getById($id);
-
-            return response()->json($responseDTO->toArray(), 200);
+            $user = $this->userService->getById($id);
+            
+            return response()->json([
+                'message' => 'User Read successfully',
+                'user' => new UserResource($user)
+            ], 200);
         } catch (ModelNotFoundException $e) {
-            $errorResponse = new UserResponseDTO(message: 'User not found');
-            return response()->json($errorResponse->toArray(), 404);
+            return response()->json(['message' => 'User not found'], 404);
         }
     }
 
@@ -40,12 +45,14 @@ class UserController extends Controller
         ]);
 
         try {
-            $responseDTO = $this->userService->update($id, $validatedData);
-
-            return response()->json($responseDTO->toArray(), 200);
+            $user = $this->userService->update($id, $validatedData);
+            
+            return response()->json([
+                'message' => 'User Updated successfully',
+                'user' => new UserResource($user)
+            ], 200);
         } catch (ModelNotFoundException $e) {
-            $errorResponse = new UserResponseDTO(message: 'User not found');
-            return response()->json($errorResponse->toArray(), 404);
+            return response()->json(['message' => 'User not found'], 404);
         }
     }
 
@@ -57,27 +64,28 @@ class UserController extends Controller
         ]);
 
         try {
-            $responseDTO = $this->userService->changePassword($id, $validatedData);
+            $this->userService->changePassword($id, $validatedData);
             
-            return response()->json($responseDTO->toArray(), 200);
+            return response()->json([
+                'message' => 'Password changed successfully'
+            ], 200);
         } catch (ModelNotFoundException $e) {
-            $errorResponse = new UserResponseDTO(message: 'User not found');
-            return response()->json($errorResponse->toArray(), 404);
+            return response()->json(['message' => 'User not found'], 404);
         } catch (\InvalidArgumentException $e) {
-            $errorResponse = new UserResponseDTO(message: $e->getMessage());
-            return response()->json($errorResponse->toArray(), 400);
+            return response()->json(['message' => $e->getMessage()], 400);
         }
     }
 
     public function destroy(int $id): Response
     {
         try {
-            $responseDTO = $this->userService->softDelete($id);
-
-            return response()->json($responseDTO->toArray(), 200);
+            $this->userService->softDelete($id);
+            
+            return response()->json([
+                'message' => 'User deleted successfully'
+            ], 200);
         } catch (ModelNotFoundException $e) {
-            $errorResponse = new UserResponseDTO(message: 'User not found');
-            return response()->json($errorResponse->toArray(), 404);
+            return response()->json(['message' => 'User not found'], 404);
         }
     }
 
@@ -89,12 +97,14 @@ class UserController extends Controller
         ]);
 
         try {
-            $responseDTO = $this->userService->assignProjects($id, $validatedData);
-
-            return response()->json($responseDTO->toArray(), 200);
+            $user = $this->userService->assignProjects($id, $validatedData);
+            
+            return response()->json([
+                'message' => 'Projects assigned successfully to user',
+                'user' => new UserResource($user)
+            ], 200);
         } catch (ModelNotFoundException $e) {
-            $errorResponse = new UserResponseDTO(message: 'User not found');
-            return response()->json($errorResponse->toArray(), 404);
+            return response()->json(['message' => 'User not found'], 404);
         }
     }
 }

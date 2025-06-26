@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProjectController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -38,12 +39,27 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::delete('/{id}', [UserController::class, 'destroy']);
             Route::post('/{id}/assign-projects', [UserController::class, 'assignProjects']);
         });
-
-
+    
+        // Project management routes
+        Route::prefix('projects')->group(function () {
+            Route::post('/', [ProjectController::class, 'store']);
+            Route::put('/{id}', [ProjectController::class, 'update']);
+            Route::delete('/{id}', [ProjectController::class, 'destroy']);
+        });
     });
 
     // Protected Routes for PIC Project
     Route::middleware('role:PIC Project')->group(function() {
         
+    });
+
+    // Project routes accessible by both Admin and PIC Project
+    Route::middleware('role:Admin,PIC Project')->group(function() {
+
+        // Project management routes
+        Route::prefix('projects')->group(function () {
+            Route::get('/', [ProjectController::class, 'index']);
+            Route::get('/{id}', [ProjectController::class, 'show']);
+        });
     });
 });
