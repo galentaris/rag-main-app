@@ -3,15 +3,11 @@
     <div class="p-6">
       <!-- Back button and header -->
       <div class="flex items-center mb-6">
-        <button
-          @click="goBack"
-          class="mr-4 inline-flex items-center px-3 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
-          Back
-        </button>
+        <BackButton 
+          to="/admin/users" 
+          text="Back" 
+          custom-class="mr-4"
+        />
         <h1 class="text-2xl font-bold">User Details</h1>
       </div>
 
@@ -143,9 +139,10 @@
 
 <script>
 import { ref, onMounted } from "vue";
-import { useRouter, useRoute } from "vue-router";
+import { useRoute } from "vue-router";
 import MainLayout from "../../layouts/MainLayout.vue";
 import DataTable from "../../components/common/DataTable.vue";
+import BackButton from "../../components/common/BackButton.vue";
 import userService from "../../services/userService";
 
 export default {
@@ -153,9 +150,9 @@ export default {
   components: {
     MainLayout,
     DataTable,
+    BackButton,
   },
   setup() {
-    const router = useRouter();
     const route = useRoute();
     const userId = route.params.id;
     
@@ -207,10 +204,6 @@ export default {
       });
     };
 
-    const goBack = () => {
-      router.push('/admin/users');
-    };
-
     const openAssignProjectModal = () => {
       // This would open a modal to assign projects
       // For now, we'll just show an alert
@@ -233,7 +226,6 @@ export default {
       userProjects,
       projectColumns,
       formatDate,
-      goBack,
       openAssignProjectModal,
       unassignProject
     };
