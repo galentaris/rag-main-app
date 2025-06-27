@@ -38,6 +38,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::put('/{id}', [UserController::class, 'update']);
             Route::delete('/{id}', [UserController::class, 'destroy']);
             Route::post('/{id}/assign-projects', [UserController::class, 'assignProjects']);
+            Route::post('/{id}/unassign-projects', [UserController::class, 'unassignProjects']);
         });
     
         // Project management routes

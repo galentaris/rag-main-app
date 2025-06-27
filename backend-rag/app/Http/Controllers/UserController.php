@@ -107,4 +107,23 @@ class UserController extends Controller
             return response()->json(['message' => 'User not found'], 404);
         }
     }
+
+    public function unassignProjects(Request $request, int $id): Response
+    {
+        $validatedData = $request->validate([
+            'project_ids' => 'required|array',
+            'project_ids.*' => 'integer|exists:projects,id'
+        ]);
+
+        try {
+            $user = $this->userService->unassignProjects($id, $validatedData);
+            
+            return response()->json([
+                'message' => 'Projects unassigned successfully from user',
+                'user' => new UserResource($user)
+            ], 200);
+        } catch (ModelNotFoundException $e) {
+            return response()->json(['message' => 'User not found'], 404);
+        }
+    }
 }

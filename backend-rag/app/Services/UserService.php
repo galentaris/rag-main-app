@@ -6,6 +6,7 @@ use App\Models\User;
 use App\DTO\Request\User\UpdateUserDTO;
 use App\DTO\Request\User\ChangePasswordDTO;
 use App\DTO\Request\User\AssignProjectDTO;
+use App\DTO\Request\User\UnassignProjectDTO;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Collection;
 
@@ -83,6 +84,19 @@ class UserService
         }
         
         $user->projects()->sync($dto->projectIds);
+        $user->load('projects');
+
+        return $user;
+    }
+
+    public function unassignProjects(int $userId, array $validatedData): User
+    {
+        $dto = new UnassignProjectDTO($validatedData['project_ids']);
+        
+        $user = User::findOrFail($userId);
+        
+        // Remove the specified projects from the user
+        $user->projects()->detach($dto->projectIds);
         $user->load('projects');
 
         return $user;
