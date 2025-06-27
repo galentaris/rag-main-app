@@ -1,6 +1,8 @@
 import { laravelApi } from './api';
 import { UpdateUserDTO } from './dto/user/UpdateUserDTO';
 import { ChangePasswordDTO } from './dto/user/ChangePasswordDTO';
+import { AssignProjectDTO } from './dto/user/AssignProjectDTO';
+import { UnassignProjectDTO } from './dto/user/UnassignProjectDTO';
 
 const userService = {
     /**
@@ -68,6 +70,40 @@ const userService = {
      */
     async deleteUser(id) {
         const response = await laravelApi.delete(`/api/users/${id}`);
+        return response.data;
+    },
+
+    /**
+     * Assign projects to a user
+     * @param {number} userId - User ID
+     * @param {AssignProjectDTO} assignProjectDto
+     * @returns {Promise<Object>} Updated user with assigned projects
+     */
+    async assignProjects(userId, assignProjectDto) {
+        if (!(assignProjectDto instanceof AssignProjectDTO)) {
+            throw new Error("Data harus berupa instance dari AssignProjectDTO.");
+        }
+
+        const payload = assignProjectDto.toApiPayload();
+        
+        const response = await laravelApi.post(`/api/users/${userId}/assign-projects`, payload);
+        return response.data;
+    },
+
+    /**
+     * Unassign projects from a user
+     * @param {number} userId - User ID
+     * @param {UnassignProjectDTO} unassignProjectDto
+     * @returns {Promise<Object>} Updated user after unassigning projects
+     */
+    async unassignProjects(userId, unassignProjectDto) {
+        if (!(unassignProjectDto instanceof UnassignProjectDTO)) {
+            throw new Error("Data harus berupa instance dari UnassignProjectDTO.");
+        }
+
+        const payload = unassignProjectDto.toApiPayload();
+        
+        const response = await laravelApi.post(`/api/users/${userId}/unassign-projects`, payload);
         return response.data;
     },
 };

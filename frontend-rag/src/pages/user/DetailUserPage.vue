@@ -134,6 +134,16 @@
         </DataTable>
       </div>
     </div>
+
+    <!-- Assign Project Modal -->
+    <AssignProjectModal
+      :is-open="showAssignProjectModal"
+      :user-id="userId"
+      :user-name="user.name || 'User'"
+      :current-projects="userProjects"
+      @close="showAssignProjectModal = false"
+      @projects-assigned="handleProjectsAssigned"
+    />
   </MainLayout>
 </template>
 
@@ -143,7 +153,9 @@ import { useRoute } from "vue-router";
 import MainLayout from "../../layouts/MainLayout.vue";
 import DataTable from "../../components/common/DataTable.vue";
 import BackButton from "../../components/common/BackButton.vue";
+import AssignProjectModal from "../../components/user/AssignProjectModal.vue";
 import userService from "../../services/userService";
+import { UnassignProjectDTO } from "../../services/dto/user/UnassignProjectDTO";
 
 export default {
   name: "DetailUserPage",
@@ -151,6 +163,7 @@ export default {
     MainLayout,
     DataTable,
     BackButton,
+    AssignProjectModal,
   },
   setup() {
     const route = useRoute();
@@ -161,6 +174,7 @@ export default {
     const loadingProjects = ref(true);
     const error = ref(null);
     const userProjects = ref([]);
+    const showAssignProjectModal = ref(false);
 
     const projectColumns = [
       { key: "rowNumber", label: "#" },
@@ -205,28 +219,85 @@ export default {
     };
 
     const openAssignProjectModal = () => {
-      // This would open a modal to assign projects
-      // For now, we'll just show an alert
-      alert('Assign project functionality will be implemented soon!');
+      showAssignProjectModal.value = true;
     };
 
-    const unassignProject = (projectId) => {
-      // This would unassign a project from the user
-      // For now, we'll just show an alert
-      alert(`Unassign project ${projectId} functionality will be implemented soon!`);
+    const handleProjectsAssigned = async () => {
+      // Refresh user data to update the projects list
+      try {
+        loadingProjects.value = true;
+        const response = await userService.getUserById(userId);
+        user.value = response.user || {};
+        
+        // Update the projects list
+        if (response.user && response.user.projects) {
+          userProjects.value = response.user.projects.map((project, idx) => ({
+            ...project,
+            rowNumber: idx + 1
+          }));
+        } else {
+          userProjects.value = [];
+        }
+      } catch (err) {
+        console.error('Failed to refresh user data:', err);
+        error.value = 'Projects were assigned, but failed to refresh data.';
+      } finally {
+        loadingProjects.value = false;
+      }
+    };
+
+    const unassignProject = async (projectId) => {
+      if (!confirm(`Are you sure you want to unassign this project?`)) {
+        return;
+      }
+
+      try {
+        loadingProjects.value = true;
+        
+        // Create DTO with the single project ID in an array
+        const unassignProjectDto = new UnassignProjectDTO([projectId]);
+        
+        // Call the unassign API
+        await userService.unassignProjects(userId, unassignProjectDto);
+        
+        // Refresh user data to update the projects list
+        const response = await userService.getUserById(userId);
+        user.value = response.user || {};
+        
+        // Update the projects list
+        if (response.user && response.user.projects) {
+          userProjects.value = response.user.projects.map((project, idx) => ({
+            ...project,
+            rowNumber: idx + 1
+          }));
+        } else {
+          userProjects.value = [];
+        }
+        
+        // Show success message
+        alert('Project successfully unassigned from user');
+      } catch (err) {
+        console.error('Failed to unassign project:', err);
+        alert('Failed to unassign project. Please try again.');
+      } finally {
+        loadingProjects.value = false;
+      }
     };
 
     onMounted(fetchUserDetails);
 
     return {
       user,
+      userId,
       loading,
       loadingProjects,
       error,
       userProjects,
       projectColumns,
       formatDate,
+      showAssignProjectModal,
       openAssignProjectModal,
+      handleProjectsAssigned,
       unassignProject
     };
   },

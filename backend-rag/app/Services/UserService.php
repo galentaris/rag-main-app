@@ -71,6 +71,17 @@ class UserService
     {
         $dto = new AssignProjectDTO($validatedData['project_ids']);
         
+        // Check for duplicate project IDs in the input array
+        $counts = array_count_values($dto->projectIds);
+        $duplicates = array_filter($counts, function($count) {
+            return $count > 1;
+        });
+        
+        if (!empty($duplicates)) {
+            $duplicateIds = array_keys($duplicates);
+            throw new \InvalidArgumentException('Duplicate project IDs detected in the request: ' . implode(', ', $duplicateIds));
+        }
+        
         $user = User::findOrFail($userId);
         
         // Check if user has Admin role - prevent assigning projects to Admin users
@@ -83,7 +94,14 @@ class UserService
             throw new \InvalidArgumentException('Projects can only be assigned to users with PIC Project role.');
         }
         
-        $user->projects()->sync($dto->projectIds);
+        // Check if any projects are already assigned to the user
+        $existingProjects = $user->projects()->whereIn('id', $dto->projectIds)->pluck('name')->toArray();
+        if (count($existingProjects) > 0) {
+            throw new \InvalidArgumentException('The following projects are already assigned to this user: ' . implode(', ', $existingProjects));
+        }
+        
+        // Attach new projects (using attach instead of sync to add without removing existing)
+        $user->projects()->attach($dto->projectIds);
         $user->load('projects');
 
         return $user;
@@ -93,7 +111,26 @@ class UserService
     {
         $dto = new UnassignProjectDTO($validatedData['project_ids']);
         
+        // Check for duplicate project IDs in the input array
+        $counts = array_count_values($dto->projectIds);
+        $duplicates = array_filter($counts, function($count) {
+            return $count > 1;
+        });
+        
+        if (!empty($duplicates)) {
+            $duplicateIds = array_keys($duplicates);
+            throw new \InvalidArgumentException('Duplicate project IDs detected in the request: ' . implode(', ', $duplicateIds));
+        }
+        
         $user = User::findOrFail($userId);
+        
+        // Check if all projects are currently assigned to the user
+        $currentProjectIds = $user->projects->pluck('id')->toArray();
+        $nonExistingProjects = array_diff($dto->projectIds, $currentProjectIds);
+        
+        if (count($nonExistingProjects) > 0) {
+            throw new \InvalidArgumentException('Some projects are not currently assigned to this user and cannot be unassigned');
+        }
         
         // Remove the specified projects from the user
         $user->projects()->detach($dto->projectIds);

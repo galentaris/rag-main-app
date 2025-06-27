@@ -1,0 +1,11 @@
+export class AssignProjectDTO {
+    constructor(projectIds) {
+        this.projectIds = projectIds;
+    }
+
+    toApiPayload() {
+        return {
+            project_ids: this.projectIds
+        };
+    }
+}
