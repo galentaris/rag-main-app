@@ -106,7 +106,7 @@ services:
 
   # --- LAYANAN PENDUKUNG ---
 
-  # 6. Database PostgreSQL (Pengganti MySQL)
+  # 6. Database PostgreSQL
   db_postgres:
     image: postgres:15-alpine
     container_name: postgres_db

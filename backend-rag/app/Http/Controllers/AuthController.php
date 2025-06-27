@@ -16,8 +16,9 @@ class AuthController extends Controller
     {
         $validatedData = $request->validate([
             'name'     => 'required|string|max:255',
-            'email'    => 'required|string|email|max:255|unique:users',
+            'email'    => 'required|string|email|max:255',
             'password' => 'required|string',
+            'password_confirmation' => 'required|string|same:password',
             'role_id'  => 'required|integer|exists:roles,id',
         ]);
 
@@ -26,8 +27,6 @@ class AuthController extends Controller
         return response()->json([
             'message' => 'User registered successfully',
             'user' => new UserResource($result['user']),
-            'token' => $result['token'],
-            'token_type' => 'Bearer'
         ], 201);
     }
 

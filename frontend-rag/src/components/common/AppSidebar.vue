@@ -3,16 +3,16 @@
     <!-- Overlay untuk Mobile -->
     <div 
       v-if="!isCollapsed && isMobileView" 
-      class="fixed inset-0 bg-black bg-opacity-50 z-30 lg:hidden"
+      class="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
       @click="isCollapsed = true"
     ></div>
 
     <!-- Main Sidebar -->
     <aside 
       :class=" [
-        'bg-blue-800 text-white transition-all duration-300 ease-in-out min-h-screen z-40',
+        'bg-blue-800 text-white transition-all duration-300 ease-in-out min-h-screen z-50',
         isCollapsed ? (isMobileView ? '-translate-x-full' : 'w-16') : 'w-64',
-        isMobileView ? 'fixed left-0 top-0' : 'lg:relative'
+        isMobileView ? 'fixed left-0 top-0' : 'lg:sticky lg:top-0 lg:h-screen'
       ]"
     >
       <!-- Logo Section -->

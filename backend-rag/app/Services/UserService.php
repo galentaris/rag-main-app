@@ -71,6 +71,17 @@ class UserService
         $dto = new AssignProjectDTO($validatedData['project_ids']);
         
         $user = User::findOrFail($userId);
+        
+        // Check if user has Admin role - prevent assigning projects to Admin users
+        if ($user->hasRole('Admin')) {
+            throw new \InvalidArgumentException('Projects can only be assigned to users with PIC Project role. Cannot assign projects to Admin users.');
+        }
+        
+        // Check if user has PIC Project role
+        if (!$user->hasRole('PIC Project')) {
+            throw new \InvalidArgumentException('Projects can only be assigned to users with PIC Project role.');
+        }
+        
         $user->projects()->sync($dto->projectIds);
         $user->load('projects');
 

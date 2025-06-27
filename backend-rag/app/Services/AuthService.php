@@ -19,21 +19,44 @@ class AuthService
             $validatedData['name'],
             $validatedData['email'],
             $validatedData['password'],
+            $validatedData['password_confirmation'],
             $validatedData['role_id'],
         );
 
-        $user = User::create([
-            'name'     => $dto->name,
-            'email'    => $dto->email,
-            'password' => Hash::make($dto->password),
-            'role_id'  => $dto->roleId,
-        ]);
+        // Check for active user with this email
+        $existingUser = User::where('email', $dto->email)->first();
+        if ($existingUser) {
+            throw new \Exception('Email already in use by an active account.');
+        }
 
-        $token = $user->createToken($dto->email)->plainTextToken;
+        // Check for soft-deleted user with the same email
+        $deletedUser = User::withTrashed()->where('email', $dto->email)->whereNotNull('deleted_at')->first();
+
+        if ($deletedUser) {
+            // Restore the user and update their details
+            $deletedUser->restore();
+            $deletedUser->update([
+                'name'     => $dto->name,
+                'password' => Hash::make($dto->password),
+                'role_id'  => $dto->roleId,
+            ]);
+            
+            $user = $deletedUser;
+        } else {
+            // Create a new user if no soft-deleted user was found
+            $user = User::create([
+                'name'     => $dto->name,
+                'email'    => $dto->email,
+                'password' => Hash::make($dto->password),
+                'role_id'  => $dto->roleId,
+            ]);
+        }
+        
+        // Load role relationship
+        $user->load('role');
 
         return [
             'user' => $user,
-            'token' => $token,
         ];
     }
 

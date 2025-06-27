@@ -19,6 +19,7 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'created_at' => $this->created_at->toDateTimeString(),
+            'updated_at' => $this->updated_at->toDateTimeString(),
             'role' => new RoleResource($this->whenLoaded('role')), // <-- Memanggil RoleResource
             'projects' => ProjectResource::collection($this->whenLoaded('projects')), // Contoh untuk relasi projects
         ];

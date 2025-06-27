@@ -8,6 +8,7 @@ class RegisterUserDTO
         public string $name,
         public string $email,
         public string $password,
+        public string $password_confirmation,
         public int    $roleId,
     ) {}
 }

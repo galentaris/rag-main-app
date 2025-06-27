@@ -6,7 +6,7 @@
         
         <!-- Create Account Button -->
         <button
-          @click="createNewUser"
+          @click="openCreateModal"
           class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -103,7 +103,7 @@
         has-actions
         :loading="loading"
       >
-        <template #cell-index="{ item, index }">
+        <template #cell-index="{ index }">
           {{ index + 1 }}
         </template>
 
@@ -151,7 +151,7 @@
 
             <!-- Edit Button -->
             <button
-              @click="editUser(item.id)"
+              @click="openEditModal(item)"
               class="inline-flex items-center px-2.5 py-1.5 border border-yellow-300 shadow-sm text-xs font-medium rounded text-white bg-yellow-500 hover:bg-yellow-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 transition-colors"
             >
               <svg
@@ -196,6 +196,21 @@
         </template>
       </DataTable>
     </div>
+
+    <!-- User Edit Modal -->
+    <EditUserModal 
+      :is-open="isEditModalOpen" 
+      :user="selectedUser"
+      @close="closeEditModal"
+      @update-success="handleUpdateSuccess"
+    />
+
+    <!-- User Create Modal -->
+    <CreateUserModal
+      :is-open="isCreateModalOpen"
+      @close="closeCreateModal"
+      @create-success="handleCreateSuccess"
+    />
   </MainLayout>
 </template>
 
@@ -206,6 +221,8 @@ import MainLayout from "../../layouts/MainLayout.vue";
 import StatCard from "../../components/common/StatCard.vue";
 import DataTable from "../../components/common/DataTable.vue";
 import UserFilter from "../../components/user/UserFilter.vue";
+import EditUserModal from "../../components/user/EditUserModal.vue";
+import CreateUserModal from "../../components/user/CreateUserModal.vue";
 import userService from "../../services/userService";
 
 export default {
@@ -215,6 +232,8 @@ export default {
     StatCard,
     DataTable,
     UserFilter,
+    EditUserModal,
+    CreateUserModal,
   },
   setup() {
     const router = useRouter();
@@ -224,10 +243,16 @@ export default {
       search: "",
       role: "",
     });
+    
+    // Modal state
+    const isEditModalOpen = ref(false);
+    const isCreateModalOpen = ref(false);
+    const selectedUser = ref(null);
 
     const columns = [
       { key: "rowNumber", label: "#" },
       { key: "name", label: "Name" },
+      { key: "email", label: "Email" },
       { key: "role.name", label: "Role" },
     ];
 
@@ -265,8 +290,6 @@ export default {
         ...item,
         rowNumber: idx + 1, // Nomor urut mulai dari 1
       }));
-
-      return result;
     });
 
     const fetchUsers = async () => {
@@ -289,8 +312,31 @@ export default {
       router.push(`/users/${userId}`);
     };
 
-    const editUser = (userId) => {
-      router.push(`/users/${userId}/edit`);
+    // Modal methods
+    const openEditModal = (user) => {
+      selectedUser.value = user;
+      isEditModalOpen.value = true;
+    };
+
+    const closeEditModal = () => {
+      isEditModalOpen.value = false;
+      selectedUser.value = null;
+    };
+
+    const openCreateModal = () => {
+      isCreateModalOpen.value = true;
+    };
+
+    const closeCreateModal = () => {
+      isCreateModalOpen.value = false;
+    };
+
+    const handleUpdateSuccess = async () => {
+      await fetchUsers(); // Refresh the user list
+    };
+
+    const handleCreateSuccess = async () => {
+      await fetchUsers(); // Refresh the user list
     };
 
     const confirmDeleteUser = async (userId) => {
@@ -316,8 +362,17 @@ export default {
       filteredUsers,
       handleFilterChange,
       viewUserDetails,
-      editUser,
       confirmDeleteUser,
+      // Modal related
+      isEditModalOpen,
+      isCreateModalOpen,
+      selectedUser,
+      openEditModal,
+      closeEditModal,
+      openCreateModal,
+      closeCreateModal,
+      handleUpdateSuccess,
+      handleCreateSuccess
     };
   },
 };

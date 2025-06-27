@@ -1,5 +1,5 @@
 <template>
-  <div class="p-4 bg-white rounded-lg shadow mb-6">
+  <div class="p-4 bg-white rounded-lg shadow mb-6 z-10">
     <div class="flex flex-col md:flex-row md:items-center space-y-4 md:space-y-0 md:space-x-4">
       <!-- Search -->
       <div class="flex-1">

@@ -41,6 +41,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import authService from '../../services/authService'
+import { LoginUserDTO } from '../../services/dto/auth/LoginUserDTO'
 import TextInput from '../../components/common/TextInput.vue'
 import PrimaryButton from '../../components/common/PrimaryButton.vue'
 
@@ -61,7 +62,8 @@ export default {
     const handleLogin = async () => {
       try {
         loading.value = true
-        await authService.login(form.value)
+        const loginDto = new LoginUserDTO(form.value)
+        await authService.login(loginDto)
         router.push('/')
       } catch (error) {
         console.error('Login failed:', error)
