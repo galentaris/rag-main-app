@@ -175,6 +175,14 @@
       @close="closeCreateModal" 
       @create-success="handleProjectCreated" 
     />
+    
+    <!-- Edit Project Modal -->
+    <EditProjectModal
+      :is-open="isEditModalOpen"
+      :project="selectedProject"
+      @close="closeEditModal"
+      @update-success="handleProjectUpdated"
+    />
   </MainLayout>
 </template>
 
@@ -185,6 +193,7 @@ import MainLayout from "../../layouts/MainLayout.vue";
 import StatCard from "../../components/common/StatCard.vue";
 import DataTable from "../../components/common/DataTable.vue";
 import CreateProjectModal from "../../components/project/CreateProjectModal.vue";
+import EditProjectModal from "../../components/project/EditProjectModal.vue";
 import projectService from "../../services/projectService";
 
 export default {
@@ -193,7 +202,8 @@ export default {
     MainLayout,
     StatCard,
     DataTable,
-    CreateProjectModal
+    CreateProjectModal,
+    EditProjectModal
   },
   setup() {
     const router = useRouter();
@@ -201,6 +211,8 @@ export default {
     const loading = ref(true);
     const searchInput = ref('');
     const isCreateModalOpen = ref(false);
+    const isEditModalOpen = ref(false);
+    const selectedProject = ref(null);
 
     const columns = [
       { key: "rowNumber", label: "#" },
@@ -269,8 +281,27 @@ export default {
       router.push(`/admin/projects/${projectId}`);
     };
 
-    const editProject = (projectId) => {
-      router.push(`/admin/projects/${projectId}/edit`);
+    const editProject = async (projectId) => {
+      try {
+        loading.value = true;
+        const response = await projectService.getProjectById(projectId);
+        selectedProject.value = response.project;
+        isEditModalOpen.value = true;
+      } catch (error) {
+        console.error("Failed to fetch project details:", error);
+      } finally {
+        loading.value = false;
+      }
+    };
+    
+    const closeEditModal = () => {
+      isEditModalOpen.value = false;
+      selectedProject.value = null;
+    };
+    
+    const handleProjectUpdated = async () => {
+      // Refresh the project list
+      await fetchProjects();
     };
 
     const confirmDeleteProject = async (projectId) => {
@@ -296,6 +327,8 @@ export default {
       filteredProjects,
       searchInput,
       isCreateModalOpen,
+      isEditModalOpen,
+      selectedProject,
       handleSearch,
       resetSearch,
       createNewProject,
@@ -304,6 +337,8 @@ export default {
       handleProjectCreated,
       viewProjectDetails,
       editProject,
+      closeEditModal,
+      handleProjectUpdated,
       confirmDeleteProject,
     };
   },

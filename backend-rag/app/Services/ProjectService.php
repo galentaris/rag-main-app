@@ -17,11 +17,11 @@ class ProjectService
         $user = Auth::user();
 
         if ($user->hasRole('Admin')) {
-            $projects = Project::withCount('users')->latest()->get();
+            $projects = Project::withCount('users')->get();
         } 
         // PIC Project can only see assigned projects
         else if ($user->hasRole('PIC Project')) {
-            $projects = $user->projects()->latest()->get();
+            $projects = $user->projects()->get();
         }
 
         if ($projects->isEmpty()) {
