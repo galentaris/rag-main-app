@@ -21,7 +21,7 @@ class KnowledgeController extends Controller
             $knowledges = $this->knowledgeService->getAll();
             return response()->json([
                 'message' => 'Knowledge retrieved successfully',
-                'data' => KnowledgeResource::collection($knowledges)
+                'knowledge' => KnowledgeResource::collection($knowledges)
             ]);
         } catch (\Exception $e) {
             return response()->json([
@@ -36,7 +36,7 @@ class KnowledgeController extends Controller
             $knowledge = $this->knowledgeService->getById($id);
             return response()->json([
                 'message' => 'Knowledge retrieved successfully',
-                'data' => new KnowledgeResource($knowledge)
+                'knowledge' => new KnowledgeResource($knowledge)
             ]);
         } catch (ModelNotFoundException) {
             return response()->json([
@@ -67,7 +67,7 @@ class KnowledgeController extends Controller
             $knowledge = $this->knowledgeService->create($dto);
             return response()->json([
                 'message' => 'Knowledge created successfully',
-                'data' => new KnowledgeResource($knowledge)
+                'knowledge' => new KnowledgeResource($knowledge)
             ], 201);
         } catch (\Exception $e) {
             return response()->json([
@@ -98,7 +98,7 @@ class KnowledgeController extends Controller
             $knowledge = $this->knowledgeService->update($id, $dto);
             return response()->json([
                 'message' => 'Knowledge updated successfully',
-                'data' => new KnowledgeResource($knowledge)
+                'knowledge' => new KnowledgeResource($knowledge)
             ]);
         } catch (ModelNotFoundException) {
             return response()->json([
@@ -142,7 +142,7 @@ class KnowledgeController extends Controller
             
             return response()->json([
                 'message' => 'Project knowledge retrieved successfully',
-                'data' => KnowledgeResource::collection($knowledges)
+                'knowledge' => KnowledgeResource::collection($knowledges)
             ]);
         } catch (ModelNotFoundException) {
             return response()->json([

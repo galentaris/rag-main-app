@@ -79,10 +79,10 @@
             </router-link>
           </li>
 
-          <!-- PIC Project Link -->
-          <li v-if="userRole === 'PIC Project'">
+          <!-- Knowledge Management Link - For PIC Project and Admin -->
+          <li v-if="userRole === 'PIC Project' || userRole === 'Admin'">
             <router-link 
-              to="/pic/knowledge" 
+              to="/knowledge" 
               class="flex items-center p-3 rounded-lg hover:bg-blue-700 transition-colors"
               :class="{ 'justify-center': isCollapsed && !isMobileView }"
               @click="isMobileView && (isCollapsed = true)"

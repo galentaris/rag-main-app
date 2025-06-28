@@ -5,6 +5,8 @@ import ListUserPage from '../pages/user/ListUserPage.vue'
 import ListProjectPage from '../pages/project/ListProjectPage.vue'
 import DetailUserPage from '../pages/user/DetailUserPage.vue'
 import DetailProjectPage from '../pages/project/DetailProjectPage.vue'
+import KnowledgePageWrapper from '../pages/knowledge/KnowledgePageWrapper.vue'
+import ProjectKnowledgePage from '../pages/knowledge/ProjectKnowledgePage.vue'
 import authService from '../services/authService'
 
 const routes = [
@@ -54,6 +56,22 @@ const routes = [
     meta: { 
       requiresAuth: true,
       role: 'Admin' 
+    }
+  },
+  {
+    path: '/knowledge',
+    name: 'Knowledge',
+    component: KnowledgePageWrapper,
+    meta: { 
+      requiresAuth: true,
+    }
+  },
+  {
+    path: '/projects/:id/knowledge',
+    name: 'ProjectKnowledge',
+    component: ProjectKnowledgePage,
+    meta: { 
+      requiresAuth: true,
     }
   },
 //   {
