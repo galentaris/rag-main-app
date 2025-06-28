@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\KnowledgeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use Illuminate\Http\Request;
@@ -53,16 +54,26 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Protected Routes for PIC Project
     Route::middleware('role:PIC Project')->group(function() {
-        
+
     });
 
-    // Project routes accessible by both Admin and PIC Project
+    // Protected Routes for Admin and PIC Project
     Route::middleware('role:Admin,PIC Project')->group(function() {
 
         // Project management routes
         Route::prefix('projects')->group(function () {
             Route::get('/', [ProjectController::class, 'index']);
             Route::get('/{id}', [ProjectController::class, 'show']);
+        });
+
+        // Knowledge management routes
+        Route::prefix('knowledge')->group(function () {
+            Route::get('/', [KnowledgeController::class, 'index']);
+            Route::get('/project', [KnowledgeController::class, 'getByProject']);
+            Route::get('/{id}', [KnowledgeController::class, 'show']);
+            Route::post('/', [KnowledgeController::class, 'store']);
+            Route::post('/{id}', [KnowledgeController::class, 'update']);
+            Route::delete('/{id}', [KnowledgeController::class, 'destroy']);
         });
     });
 });
