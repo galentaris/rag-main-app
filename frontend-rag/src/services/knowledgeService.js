@@ -64,8 +64,7 @@ const knowledgeService = {
         const response = await laravelApi.post(`/api/knowledge/${id}`, formData, {
             headers: {
                 'Content-Type': 'multipart/form-data'
-            },
-            params: { _method: 'PUT' }
+            }        
         });
         return response.data;
     },

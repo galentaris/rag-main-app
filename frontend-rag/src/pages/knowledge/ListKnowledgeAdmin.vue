@@ -188,20 +188,20 @@
       </DataTable>
     </div>
     
-    <!-- Create Knowledge Modal will be implemented later -->
+    <!-- Create Knowledge Modal -->
     <CreateKnowledgeModal 
       :is-open="isCreateModalOpen" 
       @close="closeCreateModal" 
       @create-success="handleKnowledgeCreated" 
     />
     
-    <!-- Edit Knowledge Modal will be implemented later -->
-    <!-- <EditKnowledgeModal
+    <!-- Edit Knowledge Modal -->
+    <EditKnowledgeModal
       :is-open="isEditModalOpen"
       :knowledge="selectedKnowledge"
       @close="closeEditModal"
       @update-success="handleKnowledgeUpdated"
-    /> -->
+    />
   </MainLayout>
 </template>
 
@@ -212,6 +212,7 @@ import MainLayout from "../../layouts/MainLayout.vue";
 import StatCard from "../../components/common/StatCard.vue";
 import DataTable from "../../components/common/DataTable.vue";
 import CreateKnowledgeModal from "../../components/knowledge/CreateKnowledgeModal.vue";
+import EditKnowledgeModal from "../../components/knowledge/EditKnowledgeModal.vue";
 import knowledgeService from "../../services/knowledgeService";
 
 export default {
@@ -220,7 +221,8 @@ export default {
     MainLayout,
     StatCard,
     DataTable,
-    CreateKnowledgeModal
+    CreateKnowledgeModal,
+    EditKnowledgeModal
   },
   setup() {
     const router = useRouter();

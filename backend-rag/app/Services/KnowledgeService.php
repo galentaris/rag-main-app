@@ -139,13 +139,28 @@ class KnowledgeService
             $payload['project_id'] = $newProjectId;
         }
 
-        // Only handle file after all authorizations pass
+        // Handle file upload if a new file is provided
         if ($dto->file) {
             if (!empty($knowledge->file_path) && Storage::disk('public')->exists($knowledge->file_path)) {
                 Storage::disk('public')->delete($knowledge->file_path);
             }
             $fileName = Str::slug($dto->title ?? $knowledge->title) . '-' . time() . '.' . $dto->file->getClientOriginalExtension();
             $payload['file_path'] = $dto->file->storeAs('knowledge', $fileName, 'public');
+        }
+        // Handle file rename when title changes but no new file is uploaded
+        elseif ($dto->title !== null && !empty($knowledge->file_path) && Storage::disk('public')->exists($knowledge->file_path)) {
+            $currentPath = $knowledge->file_path;
+            $pathInfo = pathinfo($currentPath);
+            $extension = $pathInfo['extension'] ?? '';
+            
+            // Generate new filename based on new title
+            $newFileName = Str::slug($dto->title) . '-' . time() . '.' . $extension;
+            $newPath = 'knowledge/' . $newFileName;
+            
+            // Rename file in storage
+            if (Storage::disk('public')->move($currentPath, $newPath)) {
+                $payload['file_path'] = $newPath;
+            }
         }
 
         $knowledge->update($payload);

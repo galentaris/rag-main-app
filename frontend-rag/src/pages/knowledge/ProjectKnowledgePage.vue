@@ -236,13 +236,13 @@
       @create-success="handleKnowledgeCreated" 
     />
     
-    <!-- Edit Knowledge Modal will be implemented later -->
-    <!-- <EditKnowledgeModal
+    <!-- Edit Knowledge Modal -->
+    <EditKnowledgeModal
       :is-open="isEditModalOpen"
       :knowledge="selectedKnowledge"
       @close="closeEditModal"
       @update-success="handleKnowledgeUpdated"
-    /> -->
+    />
   </MainLayout>
 </template>
 
@@ -254,6 +254,7 @@ import StatCard from "../../components/common/StatCard.vue";
 import DataTable from "../../components/common/DataTable.vue";
 import BackButton from "../../components/common/BackButton.vue";
 import CreateKnowledgeModal from "../../components/knowledge/CreateKnowledgeModal.vue";
+import EditKnowledgeModal from "../../components/knowledge/EditKnowledgeModal.vue";
 import knowledgeService from "../../services/knowledgeService";
 import projectService from "../../services/projectService";
 
@@ -264,7 +265,8 @@ export default {
     StatCard,
     DataTable,
     BackButton,
-    CreateKnowledgeModal
+    CreateKnowledgeModal,
+    EditKnowledgeModal
   },
   setup() {
     const route = useRoute();
