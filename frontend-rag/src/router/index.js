@@ -4,6 +4,7 @@ import HomePage from '../pages/common/HomePage.vue'
 import ListUserPage from '../pages/user/ListUserPage.vue'
 import ListProjectPage from '../pages/project/ListProjectPage.vue'
 import DetailUserPage from '../pages/user/DetailUserPage.vue'
+import DetailProjectPage from '../pages/project/DetailProjectPage.vue'
 import authService from '../services/authService'
 
 const routes = [
@@ -38,9 +39,18 @@ const routes = [
     }
   },
   {
-    path: '/users/:id',
+    path: '/admin/users/:id',
     name: 'UserDetails',
     component: DetailUserPage,
+    meta: { 
+      requiresAuth: true,
+      role: 'Admin' 
+    }
+  },
+  {
+    path: '/admin/projects/:id',
+    name: 'ProjectDetails',
+    component: DetailProjectPage,
     meta: { 
       requiresAuth: true,
       role: 'Admin' 

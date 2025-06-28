@@ -46,6 +46,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/', [ProjectController::class, 'store']);
             Route::put('/{id}', [ProjectController::class, 'update']);
             Route::delete('/{id}', [ProjectController::class, 'destroy']);
+            Route::post('/{id}/assign-users', [ProjectController::class, 'assignUsers']);
+            Route::post('/{id}/unassign-users', [ProjectController::class, 'unassignUsers']);
         });
     });
 

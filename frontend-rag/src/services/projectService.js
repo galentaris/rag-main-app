@@ -52,6 +52,34 @@ const projectService = {
         const response = await laravelApi.delete(`/api/projects/${id}`);
         return response.data;
     },
+
+    /**
+     * Assign users to a project
+     * @param {number} id - Project ID
+     * @param {Object} assignUserDto - DTO containing user IDs to assign
+     * @returns {Promise<Object>} Success message
+     */
+    async assignUsers(id, assignUserDto) {
+        const response = await laravelApi.post(
+            `/api/projects/${id}/assign-users`, 
+            assignUserDto.toApiPayload()
+        );
+        return response.data;
+    },
+
+    /**
+     * Unassign users from a project
+     * @param {number} id - Project ID
+     * @param {Object} unassignUserDto - DTO containing user IDs to unassign
+     * @returns {Promise<Object>} Success message
+     */
+    async unassignUsers(id, unassignUserDto) {
+        const response = await laravelApi.post(
+            `/api/projects/${id}/unassign-users`, 
+            unassignUserDto.toApiPayload()
+        );
+        return response.data;
+    }
 };
 
 export default projectService;

@@ -93,4 +93,46 @@ class ProjectController extends Controller
             ], 400);
         }
     }
+
+    public function assignUsers(Request $request, int $id): Response
+    {
+        $validatedData = $request->validate([
+            'user_ids' => 'required|array',
+            'user_ids.*' => 'integer|exists:users,id'
+        ]);
+
+        try {
+            $project = $this->projectService->assignUsers($id, $validatedData);
+            
+            return response()->json([
+                'message' => 'Users assigned successfully to project',
+                'project' => new ProjectResource($project)
+            ], 200);
+        } catch (ModelNotFoundException $e) {
+            return response()->json(['message' => 'Project not found'], 404);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    public function unassignUsers(Request $request, int $id): Response
+    {
+        $validatedData = $request->validate([
+            'user_ids' => 'required|array',
+            'user_ids.*' => 'integer|exists:users,id'
+        ]);
+
+        try {
+            $project = $this->projectService->unassignUsers($id, $validatedData);
+            
+            return response()->json([
+                'message' => 'Users unassigned successfully from project',
+                'project' => new ProjectResource($project)
+            ], 200);
+        } catch (ModelNotFoundException $e) {
+            return response()->json(['message' => 'Project not found'], 404);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
 }

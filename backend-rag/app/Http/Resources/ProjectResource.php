@@ -21,6 +21,7 @@ class ProjectResource extends JsonResource
             'updated_at' => $this->updated_at->toDateTimeString(),
             'users' => UserResource::collection($this->whenLoaded('users')),
             'users_count' => $this->when(isset($this->users_count), $this->users_count),
+            'role' => new RoleResource($this->whenLoaded('role')),
         ];
     }
 }

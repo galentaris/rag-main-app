@@ -6,6 +6,8 @@ use App\Models\Project;
 use App\Models\User;
 use App\DTO\Request\Project\CreateProjectDTO;
 use App\DTO\Request\Project\UpdateProjectDTO;
+use App\DTO\Request\Project\AssignUserDTO;
+use App\DTO\Request\Project\UnassignUserDTO;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Collection;
 
@@ -37,11 +39,11 @@ class ProjectService
         
         // Admin can access any project
         if ($user->hasRole('Admin')) {
-            $project = Project::with('users')->findOrFail($id);
+            $project = Project::with('users.role')->findOrFail($id);
         } 
         // PIC Project can only access assigned projects
         else if ($user->hasRole('PIC Project')) {
-            $project = $user->projects()->findOrFail($id);
+            $project = $user->projects()->with('users.role')->findOrFail($id);
         }
         if (!$project) {
             throw new \Exception('Project not found');
@@ -81,5 +83,79 @@ class ProjectService
             throw new \Exception("The 'General' project cannot be deleted.");
         }
         $project->delete();
+    }
+
+    public function assignUsers(int $projectId, array $validatedData): Project
+    {
+        $dto = new AssignUserDTO($validatedData['user_ids']);
+        
+        // Check for duplicate user IDs in the input array
+        $counts = array_count_values($dto->userIds);
+        $duplicates = array_filter($counts, function($count) {
+            return $count > 1;
+        });
+        
+        if (!empty($duplicates)) {
+            $duplicateIds = array_keys($duplicates);
+            throw new \InvalidArgumentException('Duplicate user IDs detected in the request: ' . implode(', ', $duplicateIds));
+        }
+        
+        $project = Project::findOrFail($projectId);
+        
+        // Check if any users are admins (cannot add admin users to projects)
+        $adminUsers = User::whereIn('id', $dto->userIds)
+            ->whereHas('role', function($query) {
+                $query->where('name', 'Admin');
+            })
+            ->pluck('name')
+            ->toArray();
+            
+        if (count($adminUsers) > 0) {
+            throw new \InvalidArgumentException('Admin users cannot be assigned to projects: ' . implode(', ', $adminUsers));
+        }
+        
+        // Check if any users are already assigned to the project
+        $existingUsers = $project->users()->whereIn('id', $dto->userIds)->pluck('name')->toArray();
+        if (count($existingUsers) > 0) {
+            throw new \InvalidArgumentException('The following users are already assigned to this project: ' . implode(', ', $existingUsers));
+        }
+        
+        // Attach new users (using attach instead of sync to add without removing existing)
+        $project->users()->attach($dto->userIds);
+        $project->load('users.role');
+
+        return $project;
+    }
+
+    public function unassignUsers(int $projectId, array $validatedData): Project
+    {
+        $dto = new UnassignUserDTO($validatedData['user_ids']);
+        
+        // Check for duplicate user IDs in the input array
+        $counts = array_count_values($dto->userIds);
+        $duplicates = array_filter($counts, function($count) {
+            return $count > 1;
+        });
+        
+        if (!empty($duplicates)) {
+            $duplicateIds = array_keys($duplicates);
+            throw new \InvalidArgumentException('Duplicate user IDs detected in the request: ' . implode(', ', $duplicateIds));
+        }
+        
+        $project = Project::findOrFail($projectId);
+        
+        // Check if all users are currently assigned to the project
+        $currentUserIds = $project->users->pluck('id')->toArray();
+        $nonExistingUsers = array_diff($dto->userIds, $currentUserIds);
+        
+        if (count($nonExistingUsers) > 0) {
+            throw new \InvalidArgumentException('Some users are not currently assigned to this project and cannot be unassigned');
+        }
+        
+        // Remove the specified users from the project
+        $project->users()->detach($dto->userIds);
+        $project->load('users.role');
+
+        return $project;
     }
 }

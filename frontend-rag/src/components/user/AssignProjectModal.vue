@@ -48,7 +48,8 @@
                     <!-- Dropdown -->
                     <div 
                       v-if="selection.dropdownOpen" 
-                      class="absolute z-10 mt-1 w-full bg-white shadow-lg max-h-60 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm"
+                      class="absolute z-10 mt-1 w-full bg-white shadow-lg rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 sm:text-sm"
+                      style="max-height: 200px; overflow-y: auto;"
                     >
                       <div 
                         v-for="project in selection.filteredProjects" 

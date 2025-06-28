@@ -309,7 +309,7 @@ export default {
     };
 
     const viewUserDetails = (userId) => {
-      router.push(`/users/${userId}`);
+      router.push(`/admin/users/${userId}`);
     };
 
     // Modal methods
