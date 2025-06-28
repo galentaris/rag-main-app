@@ -6,7 +6,7 @@
         
         <!-- Create Project Button -->
         <button
-          @click="createNewProject"
+          @click="openCreateModal"
           class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -168,6 +168,13 @@
         </template>
       </DataTable>
     </div>
+    
+    <!-- Create Project Modal -->
+    <CreateProjectModal 
+      :is-open="isCreateModalOpen" 
+      @close="closeCreateModal" 
+      @create-success="handleProjectCreated" 
+    />
   </MainLayout>
 </template>
 
@@ -177,6 +184,7 @@ import { useRouter } from "vue-router";
 import MainLayout from "../../layouts/MainLayout.vue";
 import StatCard from "../../components/common/StatCard.vue";
 import DataTable from "../../components/common/DataTable.vue";
+import CreateProjectModal from "../../components/project/CreateProjectModal.vue";
 import projectService from "../../services/projectService";
 
 export default {
@@ -185,12 +193,14 @@ export default {
     MainLayout,
     StatCard,
     DataTable,
+    CreateProjectModal
   },
   setup() {
     const router = useRouter();
     const projects = ref([]);
     const loading = ref(true);
     const searchInput = ref('');
+    const isCreateModalOpen = ref(false);
 
     const columns = [
       { key: "rowNumber", label: "#" },
@@ -238,8 +248,21 @@ export default {
       searchInput.value = '';
     };
 
+    const openCreateModal = () => {
+      isCreateModalOpen.value = true;
+    };
+
+    const closeCreateModal = () => {
+      isCreateModalOpen.value = false;
+    };
+
+    const handleProjectCreated = async () => {
+      // Refresh the project list
+      await fetchProjects();
+    };
+
     const createNewProject = () => {
-      router.push('/admin/projects/create');
+      openCreateModal();
     };
 
     const viewProjectDetails = (projectId) => {
@@ -272,9 +295,13 @@ export default {
       totalProjects,
       filteredProjects,
       searchInput,
+      isCreateModalOpen,
       handleSearch,
       resetSearch,
       createNewProject,
+      openCreateModal,
+      closeCreateModal,
+      handleProjectCreated,
       viewProjectDetails,
       editProject,
       confirmDeleteProject,

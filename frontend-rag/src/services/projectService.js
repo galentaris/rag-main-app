@@ -1,4 +1,5 @@
 import { laravelApi } from './api';
+import { CreateProjectDTO } from './dto/project/CreateProjectDTO';
 
 const projectService = {
     /**
@@ -22,11 +23,12 @@ const projectService = {
 
     /**
      * Create a new project
-     * @param {Object} projectData - Project data
+     * @param {Object} projectData - Project data containing name
      * @returns {Promise<Object>} Created project
      */
     async createProject(projectData) {
-        const response = await laravelApi.post('/api/projects', projectData);
+        const dto = new CreateProjectDTO({ name: projectData.name });
+        const response = await laravelApi.post('/api/projects', dto.toApiPayload());
         return response.data;
     },
 

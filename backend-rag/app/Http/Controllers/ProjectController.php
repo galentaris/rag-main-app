@@ -31,7 +31,7 @@ class ProjectController extends Controller
 
     public function store(Request $request): Response
     {
-        $validatedData = $request->validate(['name' => 'required|string|max:255|unique:projects,name']);
+        $validatedData = $request->validate(['name' => 'required|string|max:255']);
         
         $project = $this->projectService->create($validatedData);
         
