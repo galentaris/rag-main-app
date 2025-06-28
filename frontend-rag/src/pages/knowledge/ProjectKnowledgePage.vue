@@ -228,7 +228,21 @@
       </DataTable>
     </div>
     
-    <!-- Create/Edit modals will be implemented later -->
+    <!-- Add Create Knowledge Modal -->
+    <CreateKnowledgeModal 
+      :is-open="isCreateModalOpen" 
+      :project-id="projectId"
+      @close="closeCreateModal" 
+      @create-success="handleKnowledgeCreated" 
+    />
+    
+    <!-- Edit Knowledge Modal will be implemented later -->
+    <!-- <EditKnowledgeModal
+      :is-open="isEditModalOpen"
+      :knowledge="selectedKnowledge"
+      @close="closeEditModal"
+      @update-success="handleKnowledgeUpdated"
+    /> -->
   </MainLayout>
 </template>
 
@@ -239,6 +253,7 @@ import MainLayout from "../../layouts/MainLayout.vue";
 import StatCard from "../../components/common/StatCard.vue";
 import DataTable from "../../components/common/DataTable.vue";
 import BackButton from "../../components/common/BackButton.vue";
+import CreateKnowledgeModal from "../../components/knowledge/CreateKnowledgeModal.vue";
 import knowledgeService from "../../services/knowledgeService";
 import projectService from "../../services/projectService";
 
@@ -248,7 +263,8 @@ export default {
     MainLayout,
     StatCard,
     DataTable,
-    BackButton
+    BackButton,
+    CreateKnowledgeModal
   },
   setup() {
     const route = useRoute();

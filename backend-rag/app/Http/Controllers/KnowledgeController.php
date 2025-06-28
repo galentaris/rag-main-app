@@ -54,7 +54,7 @@ class KnowledgeController extends Controller
         try {
             $data = $request->validate([
                 'title' => 'required|string|max:255', 'content' => 'nullable|string',
-                'file' => 'nullable|file|mimes:md,txt|max:10240',
+                'file' => 'required|file|mimes:md,txt|max:10240',
                 'type' => 'required|in:general,specific',
                 'project_id' => 'required_if:type,specific|exists:projects,id',
             ]);
@@ -82,7 +82,7 @@ class KnowledgeController extends Controller
             $data = $request->validate([
                 'title' => 'nullable|string|max:255',
                 'content' => 'nullable|string',
-                'file' => 'nullable|file|mimes:md,txt|max:10240',
+                'file' => 'required|file|mimes:md,txt|max:10240', 
                 'type' => 'nullable|in:general,specific',
                 'project_id' => 'nullable|required_if:type,specific|exists:projects,id',
             ]);

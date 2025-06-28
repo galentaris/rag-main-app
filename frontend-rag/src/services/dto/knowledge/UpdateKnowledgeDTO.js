@@ -1,5 +1,5 @@
 /**
- * Data Transfer Object for knowledge update
+ * Data Transfer Object for knowledge updates
  * Matches the backend UpdateKnowledgeDTO structure
  */
 export class UpdateKnowledgeDTO {
@@ -25,12 +25,12 @@ export class UpdateKnowledgeDTO {
      * @throws {Error} - If validation fails
      */
     validate() {
-        // All fields are nullable for partial updates
-        if (this.type !== null && !['general', 'specific'].includes(this.type)) {
-            throw new Error('Knowledge type must be general or specific');
+        // For update, we only need to validate fields that are provided
+        if (this.type && !['general', 'specific'].includes(this.type)) {
+            throw new Error('Valid knowledge type (general/specific) is required');
         }
         
-        if (this.type === 'specific' && this.projectId === null) {
+        if (this.type === 'specific' && !this.projectId) {
             throw new Error('Project ID is required for specific knowledge');
         }
         
