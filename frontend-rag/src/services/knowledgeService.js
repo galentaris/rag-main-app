@@ -77,6 +77,14 @@ const knowledgeService = {
     async deleteKnowledge(id) {
         const response = await laravelApi.delete(`/api/knowledge/${id}`);
         return response.data;
+    },
+
+    async getFileContent(fileUrl) {
+        if (!fileUrl) {
+            return Promise.resolve(''); 
+        }
+        const response = await laravelApi.get(fileUrl);
+        return response.data;
     }
 };
 

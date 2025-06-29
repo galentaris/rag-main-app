@@ -7,7 +7,9 @@ import DetailUserPage from '../pages/user/DetailUserPage.vue'
 import DetailProjectPage from '../pages/project/DetailProjectPage.vue'
 import KnowledgePageWrapper from '../pages/knowledge/KnowledgePageWrapper.vue'
 import ProjectKnowledgePage from '../pages/knowledge/ProjectKnowledgePage.vue'
+import DetailKnowledgePage from '../pages/knowledge/DetailKnowledgePage.vue'
 import authService from '../services/authService'
+import ProfilePage from '../pages/profile/ProfilePage.vue'
 
 const routes = [
   {
@@ -73,6 +75,28 @@ const routes = [
     meta: { 
       requiresAuth: true,
     }
+  },
+  {
+    path: '/admin/knowledge/:id',
+    name: 'KnowledgeDetails',
+    component: DetailKnowledgePage,
+    meta: { 
+      requiresAuth: true,
+    }
+  },
+  {
+    path: '/projects/:projectId/knowledge/:id',
+    name: 'ProjectKnowledgeDetails',
+    component: DetailKnowledgePage,
+    meta: { 
+      requiresAuth: true,
+    }
+  },
+  {
+    path: '/profile',
+    name: 'Profile',
+    component: ProfilePage,
+    meta: { requiresAuth: true }
   },
 //   {
 //     path: '/pic/knowledge',

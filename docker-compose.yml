@@ -6,7 +6,7 @@ services:
   # 1. Nginx Webserver untuk Laravel
   nginx_laravel:
     image: nginx:alpine
-    container_name: laravel_nginx
+    container_name: nginx_laravel
     restart: unless-stopped
     ports:
       - "8000:80"
