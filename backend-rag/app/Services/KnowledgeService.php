@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use App\Jobs\ProcessKnowledge;
+use App\Jobs\DeleteKnowledgeFromVectorDB;
 
 class KnowledgeService
 {
@@ -82,10 +84,14 @@ class KnowledgeService
             $filePath = $dto->file->storeAs('knowledge', $fileName, 'public');
         }
 
-        return Knowledge::create([
+        $knowledge = Knowledge::create([
             'title' => $dto->title, 'content' => $dto->content, 'file_path' => $filePath,
             'project_id' => $projectId, 'type' => $dto->type, 'created_by' => $user->id,
         ]);
+
+        ProcessKnowledge::dispatch($knowledge);
+
+        return $knowledge;
     }
 
     public function update(int $id, UpdateKnowledgeDTO $dto): Knowledge
@@ -94,7 +100,6 @@ class KnowledgeService
         $user = Auth::user();
         
         $knowledge = Knowledge::findOrFail($id);
-        
         // Validasi otorisasi - do this before processing file
         if ($user->role->name === 'Admin' && $knowledge->project_id != 1) {
             abort(403, 'Admin can only manage general knowledge.');
@@ -164,6 +169,8 @@ class KnowledgeService
         }
 
         $knowledge->update($payload);
+        ProcessKnowledge::dispatch($knowledge);
+
         return $knowledge;
     }
 
@@ -172,7 +179,11 @@ class KnowledgeService
         /** @var \App\Models\User $user */
         $user = Auth::user();
         
-        $knowledge = Knowledge::find($id);
+        $knowledge = Knowledge::with('project')->findOrFail($id);
+
+        $knowledgeId = $knowledge->id;
+        $projectName = $knowledge->project->name;
+
         
         if (!$knowledge) {
             throw new ModelNotFoundException("Knowledge with ID {$id} not found");
@@ -195,6 +206,8 @@ class KnowledgeService
         }
         
         $knowledge->delete();
+
+        DeleteKnowledgeFromVectorDB::dispatch($knowledgeId, $projectName);
     }
 
     public function getByProjectId(int $projectId)

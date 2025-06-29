@@ -28,6 +28,7 @@ services:
     volumes:
       - ./backend-rag:/var/www/html:cached
       - /var/www/html/vendor
+      - shared_storage:/var/www/html/storage/app/public
     environment:
       # --- Konfigurasi PostgreSQL ---
       - DB_CONNECTION=pgsql
@@ -71,12 +72,16 @@ services:
     build:
       context: ../RAG_Helpdesk_Backend
       dockerfile: Dockerfile
+    env_file:
+      - ../RAG_Helpdesk_Backend/.env
     container_name: fastapi_app
     restart: unless-stopped
     ports:
       - "8081:8080"
     volumes:
       - ../RAG_Helpdesk_Backend:/usr/src/app
+      - shared_storage:/storage
+      - chroma_data_persistent:/app/chromadb_persistent_data
     environment:
       # --- Konfigurasi ChromaDB ---
       - CHROMA_HOST=${CHROMA_HOST}
@@ -141,3 +146,5 @@ volumes:
     driver: local
   chroma_data:
     driver: local
+  shared_storage:
+  chroma_data_persistent: 
