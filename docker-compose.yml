@@ -81,11 +81,10 @@ services:
     volumes:
       - ../RAG_Helpdesk_Backend:/usr/src/app
       - shared_storage:/storage
-      - chroma_data_persistent:/app/chromadb_persistent_data
     environment:
-      # --- Konfigurasi ChromaDB ---
-      - CHROMA_HOST=${CHROMA_HOST}
-      - CHROMA_PORT=${CHROMA_PORT}
+      # --- Konfigurasi QDrant ---
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
       # --- Konfigurasi PostgresDB ---
       - POSTGRES_HOST=db_postgres 
       - POSTGRES_USER=${DB_USERNAME}
@@ -93,19 +92,21 @@ services:
       - POSTGRES_DB=${DB_DATABASE}
       - POSTGRES_PORT=${DB_PORT}
     depends_on:
-      - chromadb
+      - qdrant
+      # - chromadb
     networks:
       - app-network
 
-  # 5. Layanan ChromaDB (Vector Store)
-  chromadb:
-    image: chromadb/chroma:latest # Image resmi ChromaDB
-    container_name: chromadb
+  # 5. Layanan Qdrant (Vector Store)
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant_db
     restart: unless-stopped
     ports:
-      - "8005:8000"
+      - "6333:6333" # Port API Qdrant
+      - "6334:6334" # Port gRPC
     volumes:
-      - chroma_data:/chroma/.chroma/
+      - qdrant_data:/qdrant/storage
     networks:
       - app-network
 
@@ -144,7 +145,9 @@ networks:
 volumes:
   pg_data:
     driver: local
-  chroma_data:
+  # chroma_data:
+  #   driver: local
+  qdrant_data:
     driver: local
   shared_storage:
-  chroma_data_persistent: 
+  # chroma_data_persistent: 
