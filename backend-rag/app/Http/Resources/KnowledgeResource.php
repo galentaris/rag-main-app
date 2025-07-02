@@ -13,7 +13,7 @@ class KnowledgeResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'content' => $this->content,
-            'file_url' => $this->file_path ? Storage::url($this->file_path) : null,
+            'file_url' => $this->file_path ? url("/api/knowledge/{$this->id}/file") : null,
             'type' => $this->type,
             'created_at' => $this->created_at->toDateTimeString(),
             'updated_at' => $this->updated_at ? $this->updated_at->toDateTimeString() : null,

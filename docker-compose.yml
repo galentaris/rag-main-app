@@ -28,7 +28,7 @@ services:
     volumes:
       - ./backend-rag:/var/www/html:cached
       - /var/www/html/vendor
-      - shared_storage:/var/www/html/storage/app/public
+      - laravel_storage_volume:/var/www/html/storage/app
     environment:
       # --- Konfigurasi PostgreSQL ---
       - DB_CONNECTION=pgsql
@@ -80,7 +80,7 @@ services:
       - "8081:8080"
     volumes:
       - ../RAG_Helpdesk_Backend:/usr/src/app
-      - shared_storage:/storage
+      - laravel_storage_volume:/laravel_storage
     environment:
       # --- Konfigurasi QDrant ---
       - QDRANT_HOST=qdrant
@@ -145,9 +145,7 @@ networks:
 volumes:
   pg_data:
     driver: local
-  # chroma_data:
-  #   driver: local
   qdrant_data:
     driver: local
-  shared_storage:
-  # chroma_data_persistent: 
+  laravel_storage_volume:
+    driver: local

@@ -148,9 +148,9 @@
             </div>
             
             <!-- Preview mode -->
-            <div v-else class="prose max-w-none border rounded-lg p-4 bg-gray-50">
-              <div v-if="isMarkdown" v-html="renderedMarkdown"></div>
-              <pre v-else class="whitespace-pre-wrap">{{ fileContent }}</pre>
+            <div v-else class="prose max-w-none border rounded-lg p-4 bg-gray-50 text-gray-900">
+              <div v-if="isMarkdown" v-html="renderedMarkdown" class="text-gray-900"></div>
+              <pre v-else class="whitespace-pre-wrap text-gray-900">{{ fileContent }}</pre>
             </div>
           </div>
         </div>
@@ -166,6 +166,7 @@ import MainLayout from "../../layouts/MainLayout.vue";
 import BackButton from "../../components/common/BackButton.vue";
 import knowledgeService from "../../services/knowledgeService";
 import { marked } from 'marked';
+import { UpdateKnowledgeDTO } from "../../services/dto/knowledge/UpdateKnowledgeDTO";
 
 export default {
   name: "DetailKnowledgePage",
@@ -204,8 +205,8 @@ export default {
         const response = await knowledgeService.getKnowledgeById(knowledgeId);
         knowledge.value = response.knowledge || {};
         
-        if (knowledge.value.file_url) {
-          await fetchFileContent(knowledge.value.file_url);
+        if (knowledge.value.id) {
+          await fetchFileContent(knowledge.value.id);
         }
       } catch (err) {
         console.error("Failed to fetch knowledge:", err);
@@ -215,11 +216,11 @@ export default {
       }
     };
 
-    const fetchFileContent = async (fileUrl) => {
+    const fetchFileContent = async (id) => {
       try {
         fileLoading.value = true;
-        // Use the knowledgeService function instead of direct fetch
-        fileContent.value = await knowledgeService.getFileContent(fileUrl);
+        // Use the knowledgeService function with knowledge ID instead of file URL
+        fileContent.value = await knowledgeService.getFileContent(id);
       } catch (err) {
         console.error("Failed to fetch file content:", err);
         fileError.value = "Failed to load file content. The file might not be accessible or no longer exists.";
@@ -263,13 +264,30 @@ export default {
       try {
         saving.value = true;
         
-        // Create the update data - only sending the file content
+        // Extract original filename from file_path
+        let originalFilename = 'document';
+        if (knowledge.value.file_url) {
+          const urlParts = knowledge.value.file_url.split('/');
+          originalFilename = urlParts[urlParts.length - 1];
+        }
+        
+        const isMarkdownFile = isMarkdown.value;
+        const fileType = isMarkdownFile ? 'text/markdown' : 'text/plain';
+        
+        // Create a Blob from the content
+        const blob = new Blob([fileContent.value], { type: fileType });
+        
+        // Create a File object using the original filename
+        const fileObject = new File([blob], originalFilename, { type: fileType });
+        
+        // Create the update data with the file object
         const updateData = {
-          id: knowledgeId,
-          fileContent: fileContent.value
+          file: fileObject
         };
         
-        await knowledgeService.updateKnowledge(knowledgeId, updateData);
+        // Create an UpdateKnowledgeDTO instance and pass it to the update method
+        const dto = new UpdateKnowledgeDTO(updateData);
+        await knowledgeService.updateKnowledge(knowledgeId, dto);
         
         isEditing.value = false;
         alert('File content successfully updated');
@@ -311,6 +329,7 @@ export default {
 .prose {
   font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   line-height: 1.6;
+  color: #1a202c; /* Ensuring text color is dark */
 }
 
 .prose h1 {
@@ -337,6 +356,7 @@ export default {
 .prose p {
   margin-top: 1rem;
   margin-bottom: 1rem;
+  color: #1a202c; /* Ensuring paragraph text is dark */
 }
 
 .prose code {
@@ -352,6 +372,7 @@ export default {
   overflow-x: auto;
   background-color: #f6f8fa;
   border-radius: 6px;
+    color: #1a202c; /* Ensuring pre text is dark */
 }
 
 .prose pre code {

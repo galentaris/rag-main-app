@@ -74,6 +74,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/', [KnowledgeController::class, 'store']);
             Route::post('/{id}', [KnowledgeController::class, 'update']);
             Route::delete('/{id}', [KnowledgeController::class, 'destroy']);
+            Route::get('/{id}/file', [KnowledgeController::class, 'streamFile']);
         });
     });
 });

@@ -10,6 +10,9 @@ use App\DTO\Request\Knowledge\CreateKnowledgeDTO;
 use App\DTO\Request\Knowledge\UpdateKnowledgeDTO;
 use App\Http\Resources\KnowledgeResource;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Illuminate\Http\JsonResponse;
 
 class KnowledgeController extends Controller
 {
@@ -154,4 +157,29 @@ class KnowledgeController extends Controller
             ], 400);
         }
     }
+
+    public function streamFile(int $id): BinaryFileResponse|JsonResponse
+    {
+        try {
+            // Service akan melakukan semua validasi otorisasi (apakah user boleh lihat?)
+            $knowledge = $this->knowledgeService->getById($id);
+
+            // Pastikan file path ada dan filenya benar-benar ada di storage
+            if (!$knowledge->file_path || !Storage::disk('local')->exists($knowledge->file_path)) {
+                return response()->json(['message' => 'File not found for this knowledge entry.'], 404);
+            }
+
+            $path = Storage::disk('local')->path($knowledge->file_path);
+
+            // Kembalikan file sebagai stream. Ini aman dan efisien.
+            return response()->file($path);
+
+        } catch (ModelNotFoundException) {
+            return response()->json(['message' => 'Knowledge not found'], 404);
+        } catch (\Exception $e) {
+            // Menangkap abort(403) dari service jika user tidak punya akses
+            return response()->json(['message' => 'Unauthorized action.'], 403);
+        }
+    }
+
 }

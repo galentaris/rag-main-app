@@ -79,12 +79,24 @@ const knowledgeService = {
         return response.data;
     },
 
-    async getFileContent(fileUrl) {
-        if (!fileUrl) {
-            return Promise.resolve(''); 
+    /**
+     * Get file content by knowledge ID using the streamFile endpoint
+     * @param {number} knowledgeId - Knowledge ID
+     * @returns {Promise<string>} File content
+     */
+    async getFileContent(knowledgeId) {
+        if (!knowledgeId) {
+            return Promise.resolve('');
         }
-        const response = await laravelApi.get(fileUrl);
-        return response.data;
+        try {
+            const response = await laravelApi.get(`/api/knowledge/${knowledgeId}/file`, {
+                responseType: 'text'
+            });
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching file content:', error);
+            throw error;
+        }
     }
 };
 

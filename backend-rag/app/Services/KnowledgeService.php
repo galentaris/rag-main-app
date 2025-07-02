@@ -81,7 +81,7 @@ class KnowledgeService
         $filePath = null;
         if ($dto->file) {
             $fileName = Str::slug($dto->title) . '-' . time() . '.' . $dto->file->getClientOriginalExtension();
-            $filePath = $dto->file->storeAs('knowledge', $fileName, 'public');
+            $filePath = $dto->file->storeAs('knowledge', $fileName, 'local');
         }
 
         $knowledge = Knowledge::create([
@@ -146,14 +146,14 @@ class KnowledgeService
 
         // Handle file upload if a new file is provided
         if ($dto->file) {
-            if (!empty($knowledge->file_path) && Storage::disk('public')->exists($knowledge->file_path)) {
-                Storage::disk('public')->delete($knowledge->file_path);
+            if (!empty($knowledge->file_path) && Storage::disk('local')->exists($knowledge->file_path)) {
+                Storage::disk('local')->delete($knowledge->file_path);
             }
             $fileName = Str::slug($dto->title ?? $knowledge->title) . '-' . time() . '.' . $dto->file->getClientOriginalExtension();
-            $payload['file_path'] = $dto->file->storeAs('knowledge', $fileName, 'public');
+            $payload['file_path'] = $dto->file->storeAs('knowledge', $fileName, 'local');
         }
         // Handle file rename when title changes but no new file is uploaded
-        elseif ($dto->title !== null && !empty($knowledge->file_path) && Storage::disk('public')->exists($knowledge->file_path)) {
+        elseif ($dto->title !== null && !empty($knowledge->file_path) && Storage::disk('local')->exists($knowledge->file_path)) {
             $currentPath = $knowledge->file_path;
             $pathInfo = pathinfo($currentPath);
             $extension = $pathInfo['extension'] ?? '';
@@ -163,7 +163,7 @@ class KnowledgeService
             $newPath = 'knowledge/' . $newFileName;
             
             // Rename file in storage
-            if (Storage::disk('public')->move($currentPath, $newPath)) {
+            if (Storage::disk('local')->move($currentPath, $newPath)) {
                 $payload['file_path'] = $newPath;
             }
         }
