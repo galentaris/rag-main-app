@@ -10,6 +10,9 @@ use App\DTO\Request\Project\AssignUserDTO;
 use App\DTO\Request\Project\UnassignUserDTO;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Collection;
+use App\Jobs\CreateQdrantCollection;
+use App\Jobs\UpdateQdrantCollectionName;
+use App\Jobs\DeleteQdrantCollection;
 
 class ProjectService
 {
@@ -55,7 +58,11 @@ class ProjectService
     public function create(array $validatedData): Project
     {
         $dto = new CreateProjectDTO($validatedData['name']);
-        return Project::create(['name' => $dto->name]);
+        $project = Project::create(['name' => $dto->name]);
+
+        CreateQdrantCollection::dispatch($project->id);
+
+        return $project;
     }
 
     public function update(int $id, array $validatedData): Project
@@ -82,7 +89,11 @@ class ProjectService
         if ($project->id === 1) {
             throw new \Exception("The 'General' project cannot be deleted.");
         }
+        $projectId = $project->id;
+
         $project->delete();
+
+        DeleteQdrantCollection::dispatch($projectId);
     }
 
     public function assignUsers(int $projectId, array $validatedData): Project
