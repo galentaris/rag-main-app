@@ -136,6 +136,25 @@ services:
     networks:
       - app-network
 
+  # 8. Laravel Worker
+  laravel_worker:
+    build:
+      context: ./backend-rag
+      dockerfile: Dockerfile
+    container_name: laravel_worker
+    restart: unless-stopped
+    command: "php artisan queue:work --verbose --sleep=3 --tries=3"
+    volumes:
+      - ./backend-rag:/var/www/html:cached
+      - /var/www/html/vendor
+      - laravel_storage_volume:/var/www/html/storage/app
+    depends_on:
+      - laravel_app
+      - db_postgres
+      - redis
+    networks:
+      - app-network
+
 # Network agar semua container bisa berkomunikasi
 networks:
   app-network:

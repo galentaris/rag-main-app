@@ -182,9 +182,8 @@ class KnowledgeService
         $knowledge = Knowledge::with('project')->findOrFail($id);
 
         $knowledgeId = $knowledge->id;
-        $projectName = $knowledge->project->name;
+        $projectId = $knowledge->project->id;
 
-        
         if (!$knowledge) {
             throw new ModelNotFoundException("Knowledge with ID {$id} not found");
         }
@@ -207,7 +206,7 @@ class KnowledgeService
         
         $knowledge->delete();
 
-        DeleteKnowledgeFromVectorDB::dispatch($knowledgeId, $projectName);
+        DeleteKnowledgeFromVectorDB::dispatch($knowledgeId, $projectId);
     }
 
     public function getByProjectId(int $projectId)

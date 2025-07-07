@@ -16,7 +16,7 @@ class DeleteKnowledgeFromVectorDB implements ShouldQueue
 
     public function __construct(
         public int $knowledgeId,
-        public string $projectName
+        public int $projectId
     ) {}
 
     public function handle(): void
@@ -29,7 +29,7 @@ class DeleteKnowledgeFromVectorDB implements ShouldQueue
         try {
             $response = Http::post($endpoint, [
                 'knowledge_id' => $this->knowledgeId,
-                'project_name' => $this->projectName,
+                'project_id' => $this->projectId,
             ]);
 
             if (!$response->successful()) {
