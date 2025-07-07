@@ -20,5 +20,9 @@ class RoleSeeder extends Seeder
             ['name' => 'PIC Project'],
             ['description' => 'Person in Charge for a specific project']
         );
+        Role::firstOrCreate(
+            ['name' => 'User'],
+            ['description' => 'User with Chatbot feature access']
+        );
     }
 }

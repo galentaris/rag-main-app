@@ -10,6 +10,7 @@ import ProjectKnowledgePage from '../pages/knowledge/ProjectKnowledgePage.vue'
 import DetailKnowledgePage from '../pages/knowledge/DetailKnowledgePage.vue'
 import authService from '../services/authService'
 import ProfilePage from '../pages/profile/ProfilePage.vue'
+import ChatbotPage from '../pages/chatbot/ChatbotPage.vue'
 
 const routes = [
   {
@@ -98,15 +99,16 @@ const routes = [
     component: ProfilePage,
     meta: { requiresAuth: true }
   },
-//   {
-//     path: '/pic/knowledge',
-//     name: 'PICKnowledge',
-//     component: PICKnowledgeManagement,
-//     meta: { 
-//       requiresAuth: true,
-//       role: 'PIC Project' 
-//     }
-//   }
+  {
+    path: '/chatbot',
+    name: 'ChatbotPage',
+    component: ChatbotPage,
+    meta: {
+      requiresAuth: true,
+      allowedRoles: ['User', 'Admin', 'PIC Project'] // All roles can access
+    }
+  }
+
 ]
 
 const router = createRouter({

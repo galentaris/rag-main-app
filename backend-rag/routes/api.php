@@ -62,7 +62,6 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // Project management routes
         Route::prefix('projects')->group(function () {
-            Route::get('/', [ProjectController::class, 'index']);
             Route::get('/{id}', [ProjectController::class, 'show']);
         });
 
@@ -75,6 +74,15 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/{id}', [KnowledgeController::class, 'update']);
             Route::delete('/{id}', [KnowledgeController::class, 'destroy']);
             Route::get('/{id}/file', [KnowledgeController::class, 'streamFile']);
+        });
+    });
+
+    // Protected Routes for Admin and PIC Project
+    Route::middleware('role:Admin,PIC Project,User')->group(function() {
+
+        // Project management routes
+        Route::prefix('projects')->group(function () {
+            Route::get('/', [ProjectController::class, 'index']);
         });
     });
 });

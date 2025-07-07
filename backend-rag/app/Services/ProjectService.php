@@ -29,6 +29,10 @@ class ProjectService
             $projects = $user->projects()->get();
         }
 
+        else if ($user->hasRole('User')) {
+            $projects = Project::all();
+        }
+
         if ($projects->isEmpty()) {
             throw new \Exception('No projects found');
         }

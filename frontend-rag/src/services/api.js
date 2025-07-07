@@ -13,7 +13,7 @@ const laravelApi = axios.create({
 
 // --- Instance untuk API FastAPI ---
 const fastApi = axios.create({
-    baseURL: import.meta.env.VITE_FASTAPI_URL,
+    baseURL: import.meta.env.VITE_FASTAPI_BASE_URL,
     headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
