@@ -75,17 +75,17 @@
         
         <!-- Input area -->
         <div class="p-4 border-t">
-          <form @submit.prevent="sendMessage" class="flex">
+          <form @submit.prevent="sendMessage" class="flex w-full max-w-full">
             <input
               v-model="userInput"
               type="text"
               placeholder="Type your question here..."
-              class="flex-grow px-4 py-2 border border-gray-300 rounded-l-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="flex-grow min-w-0 px-4 py-2 border border-gray-300 rounded-l-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               :disabled="loading || !selectedProjectId"
             />
             <button
               type="submit"
-              class="px-4 py-2 bg-blue-600 text-white rounded-r-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-blue-400"
+              class="flex-shrink-0 px-4 py-2 bg-blue-600 text-white rounded-r-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-blue-400"
               :disabled="loading || !userInput.trim() || !selectedProjectId"
             >
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
